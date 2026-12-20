@@ -137,8 +137,8 @@ export function makeModels(THREE, lo) {
   }
   // Glowing UI on a screen that faces +z: a dim backlight under brighter blocks.
   // Blocks are [x, y, w, h, lum] in fractions of the screen; they must not overlap.
-  function ui(k, gl, w, h, p, blocks) {
-    k.add(plate(w, h, Math.min(w, h) * 0.02), gl, p, undefined, 0.14);
+  function ui(k, gl, w, h, p, blocks, r = Math.min(w, h) * 0.02) {
+    k.add(plate(w, h, r), gl, p, undefined, 0.14);
     blocks.forEach(b => k.add(plate(b[2] * w, b[3] * h, Math.min(b[2] * w, b[3] * h) * 0.3), gl, [p[0] + b[0] * w, p[1] + b[1] * h, p[2] + 0.3], undefined, b[4]));
   }
   const lines = (x, y, widths, lum, step = 0.085, h = 0.035) => widths.map((w, i) => [x + w / 2, y - i * step, w, h, lum]);
@@ -402,12 +402,13 @@ export function makeModels(THREE, lo) {
       k.add(slab(70.6, 147, 7.6, 11, 0.8), "alu")
         .add(plate(68.4, 144.8, 10.4), "pearl", [0, 0, -3.95], BACK)
         .add(plate(68.4, 144.8, 10.4), "glass", [0, 0, 3.95]);
+      // Screen: the black front glass's corner radius minus the 1 mm bezel, so its corners sit inside the frame.
       ui(k, gl, 66.4, 142.8, [0, 0, 4.1], [
         [-0.34, 0.465, 0.14, 0.014, 0.6], [0.36, 0.465, 0.1, 0.016, 0.6],              // status bar
         ...[8, 14, 22, 30, 38, 30, 22, 14, 8].map((h, i) => [-0.24 + i * 0.06, -0.12, 0.034, h / 142.8, 0.95]), // voice waveform
         ...lines(-0.3, -0.34, [0.6, 0.42], 0.5, 0.05, 0.024),
         [0, -0.47, 0.32, 0.01, 0.7]                                                    // gesture bar
-      ]);
+      ], 9.4);
       k.add(new THREE.RingGeometry(11.5, 13.5, lo ? 16 : 40), gl, [0, 26, 4.4])        // listening ring
         .add(new THREE.CircleGeometry(1.7, 12), "optic", [0, 65.6, 4.5]);              // front camera
       [53, 36, 19].forEach(y => {

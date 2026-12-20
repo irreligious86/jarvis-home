@@ -2,8 +2,9 @@
 // Tap: details of a part or a link. Hold: add or remove a device from the setup.
 // The Linux PC is the fixed core of every setup. Chips, panel and configurator work
 // without WebGL; the 3D scene is an extra loaded by lazy3d.js.
-import { setup3d, themeColors, makeControls, makeFullscreen, reduce } from "./lazy3d.js?v=11";
-import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=11";
+import { setup3d, themeColors, makeControls, makeFullscreen, reduce } from "./lazy3d.js?v=12";
+import { makePulseMaterial } from "./pulses.js?v=12";
+import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=12";
 
 const box = document.getElementById("map3d");
 const chips = document.getElementById("map-chips");
@@ -206,8 +207,8 @@ async function start(THREE, OrbitControls) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x222233, 0.7));
   const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(4, 6, 8); scene.add(sun);
   const rim = new THREE.DirectionalLight(0xffffff, 1.6); rim.position.set(-5, 3, -7); scene.add(rim);
-  const { RoomEnvironment } = await import("./vendor/three/RoomEnvironment.js?v=11");
-  const { makeModels } = await import("./models.js?v=11");
+  const { RoomEnvironment } = await import("./vendor/three/RoomEnvironment.js?v=12");
+  const { makeModels } = await import("./models.js?v=12");
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
@@ -271,7 +272,8 @@ async function start(THREE, OrbitControls) {
   buildNodes();
 
   // Links (tappable) and flowing particles.
-  const P = 7, linkPos = new Float32Array(LINKS.length * 6), linkCol = new Float32Array(LINKS.length * 6);
+  // Each link carries PULSES glowing pulses, each drawn as a head and a fading tail of TRAIL points.
+  const PULSES = 4, TRAIL = 6, P = PULSES * TRAIL, linkPos = new Float32Array(LINKS.length * 6), linkCol = new Float32Array(LINKS.length * 6);
   const linkGeo = new THREE.BufferGeometry();
   linkGeo.setAttribute("position", new THREE.BufferAttribute(linkPos, 3));
   linkGeo.setAttribute("color", new THREE.BufferAttribute(linkCol, 3));
@@ -283,7 +285,16 @@ async function start(THREE, OrbitControls) {
   const flowGeo = new THREE.BufferGeometry();
   flowGeo.setAttribute("position", new THREE.BufferAttribute(fPos, 3));
   flowGeo.setAttribute("color", new THREE.BufferAttribute(fCol, 3));
-  const flowObj = new THREE.Points(flowGeo, new THREE.PointsMaterial({ size: 0.11, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  const fFade = new Float32Array(LINKS.length * P), fKind = new Float32Array(LINKS.length * P);
+  const wireless = LINKS.map(l => /Bluetooth|Wi-Fi/.test(l[3]) ? 1 : 0);
+  for (let i = 0; i < LINKS.length; i++) for (let p = 0; p < P; p++) {
+    fFade[i * P + p] = Math.pow(1 - (p % TRAIL) / TRAIL, 1.6);
+    fKind[i * P + p] = wireless[i];
+  }
+  flowGeo.setAttribute("aFade", new THREE.BufferAttribute(fFade, 1));
+  flowGeo.setAttribute("aKind", new THREE.BufferAttribute(fKind, 1));
+  const pulseMat = makePulseMaterial(THREE, 0.28);
+  const flowObj = new THREE.Points(flowGeo, pulseMat);
   scene.add(flowObj);
 
   const sp = new Float32Array(500 * 3);
@@ -441,6 +452,7 @@ async function start(THREE, OrbitControls) {
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, opts.detail ? 2 : 1.5));
     renderer.setSize(w, h);
+    pulseMat.uniforms.uScale.value = renderer.domElement.height / 2;
     camera.aspect = w / h;
     camera.fov = w < h ? Math.min(90, Math.atan(Math.tan(Math.PI * 25 / 180) * h / w) * 360 / Math.PI) : 50; // keep the width in view on tall screens
     camera.updateProjectionMatrix();
@@ -497,7 +509,11 @@ async function start(THREE, OrbitControls) {
     for (let i = 0; i < LINKS.length; i++) {
       objs[LINKS[i][0]].getWorldPosition(a); objs[LINKS[i][1]].getWorldPosition(b);
       a.toArray(linkPos, i * 6); b.toArray(linkPos, i * 6 + 3);
-      for (let p = 0; p < P; p++) v.copy(a).lerp(b, (time * 0.00035 + p / P + i * 0.13) % 1).toArray(fPos, (i * P + p) * 3);
+      const t0 = reduce ? 0 : time * (wireless[i] ? 0.00032 : 0.00045);
+      for (let p = 0; p < P; p++) {
+        const head = (t0 + Math.floor(p / TRAIL) / PULSES + i * 0.13) % 1;
+        v.copy(a).lerp(b, Math.max(0, head - (p % TRAIL) * 0.014)).toArray(fPos, (i * P + p) * 3);
+      }
     }
     linkGeo.attributes.position.needsUpdate = true; flowGeo.attributes.position.needsUpdate = true;
     linkGeo.computeBoundingSphere();

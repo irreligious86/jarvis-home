@@ -1,6 +1,7 @@
 // Animated 3D roadmap. The text list (ol.roadmap) always stays on the page;
 // lazy3d.js handles the on/off button, the status line and loading three.js.
-import { setup3d, themeColors, makeControls } from "./lazy3d.js?v=11";
+import { setup3d, themeColors, makeControls } from "./lazy3d.js?v=12";
+import { makePulseMaterial } from "./pulses.js?v=12";
 
 const box = document.getElementById("roadmap3d");
 const items = [...document.querySelectorAll("ol.roadmap > li")];
@@ -54,7 +55,12 @@ function start(THREE, OrbitControls) {
   const flow = new THREE.BufferGeometry();
   flow.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   flow.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  const flowPts = new THREE.Points(flow, new THREE.PointsMaterial({ ...additive, size: 0.07, vertexColors: true }));
+  const fade = new Float32Array(N), kind = new Float32Array(N);
+  for (let i = 0; i < N; i++) fade[i] = 0.35 + Math.random() * 0.65;   // soft glowing sparks, not squares
+  flow.setAttribute("aFade", new THREE.BufferAttribute(fade, 1));
+  flow.setAttribute("aKind", new THREE.BufferAttribute(kind, 1));
+  const pulseMat = makePulseMaterial(THREE, 0.16);
+  const flowPts = new THREE.Points(flow, pulseMat);
   scene.add(flowPts);
 
   // A few static stars for depth.
@@ -115,6 +121,7 @@ function start(THREE, OrbitControls) {
     const w = box.clientWidth, h = box.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h);
+    pulseMat.uniforms.uScale.value = renderer.domElement.height / 2;
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }).observe(box);
 
