@@ -1,5 +1,5 @@
 // Overview page: the roadmap's "touches" chips link to the part on the 3D page.
-import { NODES } from "./systemmap-data.js?v=10";
+import { NODES } from "./systemmap-data.js?v=11";
 
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 function render() {

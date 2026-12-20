@@ -13,8 +13,8 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=10">
-<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js?v=10" } }</script>
+<link rel="stylesheet" href="style.css?v=11">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js?v=11" } }</script>
 
 </head>
 <body>
@@ -50,13 +50,17 @@
 <h2 id="map" data-i18n="map.h">System map</h2>
 <p class="muted" data-i18n="map.lead">Tap a part to fly to it. Tap the PC to open it and see the services inside. Tap empty space to go back.</p>
 <div class="rm-bar"><button id="map-toggle" type="button" aria-pressed="false">3D</button> <span id="map-status" class="muted" role="status">3D: the script did not load</span></div>
+<div id="map-stage" class="stage">
 <div id="map3d" class="roadmap3d map3d" hidden></div>
+<div class="stage-ui">
 <div id="map-tools" class="chips tools"></div>
 <div id="map-legend" class="legend"></div>
 <p class="muted" data-i18n="map.list">All parts:</p>
 <div id="map-chips" class="chips"></div>
 <div id="map-conf" class="card map-panel"></div>
 <div id="map-panel" class="card map-panel" aria-live="polite"></div>
+</div>
+</div>
 
 
 <h2 data-i18n="rm.h">Roadmap</h2>
@@ -82,8 +86,8 @@
   <a href="https://github.com/irreligious86/jarvis-home" data-i18n="ft.src">source repository</a>
 </footer>
 </main>
-<script src="i18n.js?v=10"></script>
-<script type="module" src="systemmap.js?v=10"></script>
-<script type="module" src="roadmap3d.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
+<script type="module" src="systemmap.js?v=11"></script>
+<script type="module" src="roadmap3d.js?v=11"></script>
 </body>
 </html>

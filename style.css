@@ -3,35 +3,43 @@
   --bg: #0d1117; --panel: #161b22; --box: #1f2630; --line: #30363d;
   --text: #e6edf3; --muted: #8b949e; --accent: #4cc2ff; --warn: #e3b341; --ok: #3fb950;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --glow: none; --video: #ff4fa3;
+  --halo: rgba(76, 194, 255, .15); --edge: rgba(76, 194, 255, .55); --hi: rgba(255, 255, 255, .06); --shade: rgba(0, 0, 0, .55);
+  --lift: inset 0 1px 0 var(--hi), 0 1px 2px var(--shade), 0 10px 24px -10px var(--shade), 0 28px 48px -28px var(--shade);
 }
 [data-theme="light"] {
   --bg: #ffffff; --panel: #f6f8fa; --box: #eef2f6; --line: #d0d7de;
   --text: #1f2328; --muted: #57606a; --accent: #0969da; --warn: #9a6700; --ok: #1a7f37;
+  --halo: rgba(9, 105, 218, .09); --edge: rgba(9, 105, 218, .45); --hi: rgba(255, 255, 255, .9); --shade: rgba(31, 35, 40, .16);
 }
 [data-theme="neutral"] {
   --bg: #2a2b2e; --panel: #323438; --box: #3a3d42; --line: #4a4d52;
   --text: #dedede; --muted: #a3a3a3; --accent: #a9bccf; --warn: #d6b25e; --ok: #8cc08c;
+  --halo: rgba(169, 188, 207, .11); --edge: rgba(169, 188, 207, .5); --hi: rgba(255, 255, 255, .07); --shade: rgba(0, 0, 0, .4);
 }
 [data-theme="contrast"] {
   --bg: #000; --panel: #000; --box: #000; --line: #fff;
   --text: #fff; --muted: #fff; --accent: #ffff00; --warn: #ff9e00; --ok: #00ff6a;
+  --halo: transparent; --edge: transparent; --hi: transparent; --shade: transparent; /* stays plain */
 }
 [data-theme="rain"] {
   --bg: #000300; --panel: rgba(0, 20, 6, .82); --box: #021a08; --line: #0f5c26;
   --text: #b8ffcc; --muted: #4fd27a; --accent: #00ff55; --warn: #d4ff3a; --ok: #00ff55;
   --font: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Consolas, monospace;
   --glow: 0 0 8px rgba(0, 255, 85, .55);
+  --halo: rgba(0, 255, 85, .11); --edge: rgba(0, 255, 85, .6); --hi: rgba(184, 255, 204, .07); --shade: rgba(0, 0, 0, .7);
 }
 [data-theme="hud"] {
   --bg: #020a12; --panel: rgba(6, 28, 44, .78); --box: #062338; --line: #1d6f99;
   --text: #d7f4ff; --muted: #79c6e6; --accent: #39d5ff; --warn: #ffb347; --ok: #5cffc8;
   --font: "Segoe UI", "Roboto Condensed", system-ui, sans-serif;
   --glow: 0 0 10px rgba(57, 213, 255, .6);
+  --halo: rgba(57, 213, 255, .15); --edge: rgba(57, 213, 255, .7); --hi: rgba(215, 244, 255, .09); --shade: rgba(0, 0, 0, .6);
 }
 [data-theme="space"] {
   --bg: #04040a; --panel: rgba(16, 14, 24, .78); --box: #1a1626; --line: #3b3250;
   --text: #f1ece4; --muted: #b7a99a; --accent: #ffb25c; --warn: #ffd27a; --ok: #9fd3ff;
   --glow: 0 0 12px rgba(255, 178, 92, .45);
+  --halo: rgba(255, 178, 92, .13); --edge: rgba(255, 178, 92, .6); --hi: rgba(255, 236, 210, .08); --shade: rgba(0, 0, 0, .65);
 }
 
 * { box-sizing: border-box; }
@@ -109,7 +117,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
 
 /* Extras for the three styled themes. */
 [data-theme="rain"] #bg, [data-theme="space"] #bg { display: block !important; }
-[data-theme="rain"] .card, [data-theme="hud"] .card, [data-theme="space"] .card { box-shadow: var(--glow); }
+[data-theme="rain"] .card, [data-theme="hud"] .card, [data-theme="space"] .card { box-shadow: var(--lift), var(--glow); }
 
 [data-theme="hud"] body {
   background:
@@ -171,3 +179,85 @@ ul.check li::marker { content: "☐  "; color: var(--muted); }
 .tools { margin-top: 8px; }
 .teaser { margin-top: 32px; }
 a.chip { display: inline-block; text-decoration: none; }
+
+/* Full screen for the system map: the stage covers the screen, its controls become a sheet
+   under the scene (portrait) or beside it (landscape). Same layout with or without the Fullscreen API. */
+.fs-btn, .fs-ui { position: absolute; top: 8px; z-index: 3; font: inherit; font-size: .85rem; color: var(--text);
+  background: var(--box); border: 1px solid var(--accent); border-radius: 999px; cursor: pointer; box-shadow: var(--glow); }
+.fs-btn { right: 8px; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
+.fs-ui { right: 52px; height: 36px; padding: 0 12px; display: none; }
+html.fs-lock, html.fs-lock body { overflow: hidden; }
+.stage.fs { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.stage.fs .fs-ui { display: block; }
+.stage.fs .map3d { flex: 1 1 0; height: auto; min-height: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.stage.fs .stage-ui { flex: 0 0 auto; max-height: 42%; overflow: auto; overscroll-behavior: contain; padding: 4px 12px 12px; border-top: 1px solid var(--line); }
+.stage.fs.fs-bare .stage-ui { display: none; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .stage.fs { flex-direction: row; }
+  .stage.fs .stage-ui { width: min(380px, 42%); max-height: none; border-top: 0; border-left: 1px solid var(--line); }
+}
+
+/* Depth and accent: layered surfaces, gradient edges, a hero, stronger type, small hover and press moves.
+   Everything is built from the theme's --halo / --edge / --hi / --shade, which high contrast sets to transparent. */
+body { background: radial-gradient(ellipse 90% 520px at 50% -80px, var(--halo), transparent 70%) no-repeat, var(--bg); }
+header { position: relative; padding: 44px 0 22px; border-bottom: 0; }
+header::before { content: ""; position: absolute; z-index: -1; inset: 0 -16px; border-radius: 16px; pointer-events: none;
+  background: radial-gradient(ellipse 60% 90% at 10% 0%, var(--halo), transparent 70%), linear-gradient(180deg, var(--hi), transparent 60%);
+  border-bottom: 1px solid var(--line); box-shadow: 0 26px 40px -34px var(--shade); }
+h1 { font-size: clamp(2.3rem, 8vw, 3.6rem); font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  h1 span { background: linear-gradient(180deg, var(--text) -30%, var(--accent) 75%); -webkit-background-clip: text; background-clip: text;
+    color: transparent; filter: drop-shadow(0 6px 16px var(--halo)); }
+  [data-theme="contrast"] h1 span { background: none; color: var(--accent); filter: none; }
+}
+.lead { font-size: 1.15rem; max-width: 62ch; }
+h2 { margin-top: 56px; padding: 6px 0 6px 14px; font-size: 1.5rem; line-height: 1.25; letter-spacing: -.005em; border-left-width: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--halo), transparent 55%); box-shadow: -8px 0 18px -10px var(--edge); }
+h2::after { content: ""; display: block; height: 1px; margin-top: 8px; background: linear-gradient(90deg, var(--edge), var(--line) 30%, transparent); }
+.card h3 { font-size: 1.05rem; letter-spacing: .01em; }
+
+.card, .diagram { border-radius: 12px; box-shadow: var(--lift); }
+.card { position: relative; padding: 16px; background: linear-gradient(180deg, var(--hi), transparent 42%), var(--panel); }
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, var(--edge), transparent 36%, transparent 72%, var(--halo));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.diagram .box { filter: drop-shadow(0 3px 4px var(--shade)); }
+.roadmap3d { border-radius: 14px; box-shadow: var(--lift), inset 0 0 70px -24px var(--edge);
+  background: radial-gradient(ellipse 70% 55% at 50% 42%, var(--halo), transparent 70%), radial-gradient(ellipse at center, var(--panel), transparent 75%); }
+tr:hover > td, tr:hover > th { background: var(--halo); }
+ol.roadmap li { padding: 10px 12px; border-left: 3px solid var(--line); border-radius: 10px;
+  background: linear-gradient(90deg, var(--halo), transparent 55%); }
+ol.roadmap li:hover { border-left-color: var(--accent); }
+ol.roadmap ul.check li { padding: 0; border: 0; background: none; }
+footer { border-top: 0; background: linear-gradient(90deg, var(--edge), var(--line) 30%, transparent) top / 100% 1px no-repeat; }
+
+.tabs a, .chip, .rm-bar button, .explore, .fs-btn, .fs-ui { background-image: linear-gradient(180deg, var(--hi), transparent); box-shadow: 0 1px 2px var(--shade); }
+.tabs a { border-radius: 999px; padding: 4px 14px; }
+.tabs a[aria-current="page"], .chip.on { box-shadow: inset 0 0 0 1px var(--accent), 0 6px 16px -6px var(--edge); }
+.tabs a:hover, .chip:hover, .rm-bar button:hover, .explore:hover, .fs-btn:hover, .fs-ui:hover { border-color: var(--accent); }
+.chip.st-on { box-shadow: 0 5px 14px -7px #3ddc84; }
+.chip.st-can { box-shadow: 0 5px 14px -7px #ffd23f; }
+.rm-label { box-shadow: 0 2px 8px var(--shade); }
+:is([data-theme="rain"], [data-theme="hud"], [data-theme="space"]) :is(.rm-label, .rm-bar button, .explore, .fs-btn, .fs-ui) { box-shadow: 0 2px 8px var(--shade), var(--glow); }
+.rm-label.dim { opacity: .4; }
+/* The state colours are too pale on a white page. */
+[data-theme="light"] .chip.st-on, [data-theme="light"] .rm-label[data-st="on"] { border-color: #1a7f37; color: #116329; }
+[data-theme="light"] .chip.st-can, [data-theme="light"] .rm-label[data-st="can"] { border-color: #9a6700; color: #7d4e00; }
+[data-theme="light"] .chip.st-no, [data-theme="light"] .rm-label[data-st="no"] { color: #57606a; }
+
+/* Frosted panels where the theme has something behind them; not on phones, where the blur costs frames. */
+@media (min-width: 700px) {
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    [data-theme="rain"] .card, [data-theme="hud"] .card, [data-theme="space"] .card, [data-theme="rain"] .diagram, [data-theme="hud"] .diagram, [data-theme="space"] .diagram {
+      -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card, .tabs a, .chip, .rm-bar button, .explore, .fs-btn, .fs-ui, ol.roadmap li { transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease, opacity .25s ease; }
+  .rm-label { transition: opacity .25s ease, background-color .2s ease; }
+  .grid .card:hover { transform: translateY(-3px); box-shadow: var(--lift), 0 18px 36px -18px var(--edge); }
+  .tabs a:hover, .chip:hover, .rm-bar button:hover { transform: translateY(-1px); }
+  .tabs a:active, .chip:active, .rm-bar button:active, .explore:active, .fs-btn:active, .fs-ui:active { transform: scale(.95); }
+  ol.roadmap > li:hover { transform: translateX(3px); }
+}

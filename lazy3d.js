@@ -11,7 +11,7 @@ const TXT = {
         motion: "3D выключено: система просит уменьшить анимацию", user: "3D выключено вручную", err: "Ошибка 3D: " }
 };
 const t = k => (TXT[document.documentElement.lang] || TXT.en)[k];
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function hasWebGL2() {
   try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
@@ -41,7 +41,7 @@ export function setup3d({ box, btn, note, key, start }) {
       io.disconnect();
       try {
         const THREE = await import("three"); // mapped by the importmap in the page
-        const { OrbitControls } = await import("./vendor/three/OrbitControls.js?v=10");
+        const { OrbitControls } = await import("./vendor/three/OrbitControls.js?v=11");
         await start(THREE, OrbitControls);
         started = true;
         if (state === "load") show("on");
@@ -86,5 +86,60 @@ export function makeControls(OrbitControls, camera, renderer, box) {
   b.addEventListener("click", () => setMode(!c.enabled));
   new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   box.append(b); setMode(false);
+  c.setMode = setMode;
   return c;
+}
+
+// Full-screen button for a 3D stage (the scene box plus its controls). Uses the Fullscreen API and,
+// where that is refused (iPhone Safari, in-app browsers), the same layout as a fixed overlay.
+// Leave with the same button, Esc or the Android back button. Returns a function that leaves.
+const FS = {
+  en: ["Full screen", "Exit full screen", "Show controls", "Hide controls"],
+  uk: ["На весь екран", "Вийти з повного екрана", "Показати керування", "Сховати керування"],
+  ru: ["На весь экран", "Выйти из полного экрана", "Показать управление", "Скрыть управление"]
+};
+const FS_ICON = ["M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4", "M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"];
+export function makeFullscreen(stage, box, onChange) {
+  const btn = document.createElement("button"), ui = document.createElement("button");
+  btn.type = ui.type = "button"; btn.className = "fs-btn"; ui.className = "fs-ui";
+  let on = false, native = false, skipPop = false;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function label() {
+    const T = FS[document.documentElement.lang] || FS.en;
+    btn.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${FS_ICON[+on]}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+    btn.title = T[+on]; btn.setAttribute("aria-label", T[+on]);
+    ui.textContent = T[stage.classList.contains("fs-bare") ? 2 : 3];
+  }
+  function set(v) {
+    if (on === v) return;
+    on = v;
+    stage.classList.toggle("fs", on);
+    document.documentElement.classList.toggle("fs-lock", on);
+    if (on) history.pushState({ fs: true }, ""); // so the back button leaves full screen
+    else {
+      stage.classList.remove("fs-bare");
+      if (history.state && history.state.fs) { skipPop = true; history.back(); }
+    }
+    label(); onChange(on);
+  }
+  function leave() {
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    set(false);
+  }
+  btn.addEventListener("click", () => {
+    if (on) return leave();
+    set(true); // the overlay first; the API takes over where it is allowed
+    const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    try { const p = req && req.call(stage); if (p && p.catch) p.catch(() => {}); } catch { /* overlay only */ }
+  });
+  ui.addEventListener("click", () => { stage.classList.toggle("fs-bare"); label(); });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => {
+    if (fsEl() === stage) native = true;
+    else if (native) { native = false; set(false); } // Esc or a system gesture
+  }));
+  addEventListener("popstate", () => { if (skipPop) skipPop = false; else if (on) leave(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && on) leave(); });
+  new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  box.append(btn, ui); label();
+  return leave;
 }
