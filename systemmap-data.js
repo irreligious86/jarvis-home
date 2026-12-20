@@ -185,17 +185,20 @@ export const CONF = {
         needs: "Needs first: ", via: "Connects via", presets: "Presets:", empty: "Only the PC: models, documents and background jobs, UI on the monitor.",
         voiceOn: "Voice: headset ↔ PC", voiceOff: "Voice: off (add the headset)",
         dispDesk: "Display: glasses on the PC (desk)", dispWalk: "Display: glasses on the neckband (walk-around)", dispMon: "Display: the PC monitor",
-        visOn: "Vision: camera on", visOff: "Vision: off (add the camera)", clients: "UI also on: ", always: "Always on the PC: LLM, documents (RAG), background jobs." },
+        visOn: "Vision: camera on", visOff: "Vision: off (add the camera)", clients: "UI also on: ", always: "Always on the PC: LLM, documents (RAG), background jobs.",
+        opt: { flows: "Links", particles: "Data flows", rotate: "Auto-rotate", stars: "Stars", labels: "Labels", detail: "Detailed models" } },
   uk: { title: "Твій сетап", hint: "Затисни пристрій (або тисни кнопки), щоб додати його в сетап. Зелений: у сетапі, жовтий: може приєднатися, сірий: зараз не може брати участь.",
         reset: "Скинути", add: "Додати в сетап", remove: "Прибрати із сетапу", core: "Завжди в будь-якому сетапі: Jarvis живе на цьому Linux-ПК.",
         needs: "Спершу потрібно: ", via: "Підключення", presets: "Готові варіанти:", empty: "Лише ПК: моделі, документи й фонові задачі, інтерфейс на моніторі.",
         voiceOn: "Голос: гарнітура ↔ ПК", voiceOff: "Голос: вимкнено (додай гарнітуру)",
         dispDesk: "Дисплей: окуляри на ПК (за столом)", dispWalk: "Дисплей: окуляри на нашийнику (на ходу)", dispMon: "Дисплей: монітор ПК",
-        visOn: "Зір: камера ввімкнена", visOff: "Зір: вимкнено (додай камеру)", clients: "Інтерфейс також на: ", always: "Завжди на ПК: LLM, документи (RAG), фонові задачі." },
+        visOn: "Зір: камера ввімкнена", visOff: "Зір: вимкнено (додай камеру)", clients: "Інтерфейс також на: ", always: "Завжди на ПК: LLM, документи (RAG), фонові задачі.",
+        opt: { flows: "Зв'язки", particles: "Потоки даних", rotate: "Автоповорот", stars: "Зорі", labels: "Підписи", detail: "Детальні моделі" } },
   ru: { title: "Твой сетап", hint: "Зажми устройство (или жми кнопки), чтобы добавить его в сетап. Зелёный: в сетапе, жёлтый: может подключиться, серый: сейчас не может участвовать.",
         reset: "Сбросить", add: "Добавить в сетап", remove: "Убрать из сетапа", core: "Всегда в любом сетапе: Jarvis живёт на этом Linux-ПК.",
         needs: "Сначала нужно: ", via: "Подключение", presets: "Готовые варианты:", empty: "Только ПК: модели, документы и фоновые задачи, интерфейс на мониторе.",
         voiceOn: "Голос: гарнитура ↔ ПК", voiceOff: "Голос: выключен (добавь гарнитуру)",
         dispDesk: "Дисплей: очки на ПК (за столом)", dispWalk: "Дисплей: очки на ошейнике (на ходу)", dispMon: "Дисплей: монитор ПК",
-        visOn: "Зрение: камера включена", visOff: "Зрение: выключено (добавь камеру)", clients: "Интерфейс также на: ", always: "Всегда на ПК: LLM, документы (RAG), фоновые задачи." }
+        visOn: "Зрение: камера включена", visOff: "Зрение: выключено (добавь камеру)", clients: "Интерфейс также на: ", always: "Всегда на ПК: LLM, документы (RAG), фоновые задачи.",
+        opt: { flows: "Связи", particles: "Потоки данных", rotate: "Автоповорот", stars: "Звёзды", labels: "Подписи", detail: "Детальные модели" } }
 };

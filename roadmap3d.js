@@ -1,6 +1,6 @@
 // Animated 3D roadmap. The text list (ol.roadmap) always stays on the page;
 // lazy3d.js handles the on/off button, the status line and loading three.js.
-import { setup3d, themeColors, makeControls } from "./lazy3d.js?v=9";
+import { setup3d, themeColors, makeControls } from "./lazy3d.js?v=10";
 
 const box = document.getElementById("roadmap3d");
 const items = [...document.querySelectorAll("ol.roadmap > li")];
@@ -54,7 +54,8 @@ function start(THREE, OrbitControls) {
   const flow = new THREE.BufferGeometry();
   flow.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   flow.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  scene.add(new THREE.Points(flow, new THREE.PointsMaterial({ ...additive, size: 0.07, vertexColors: true })));
+  const flowPts = new THREE.Points(flow, new THREE.PointsMaterial({ ...additive, size: 0.07, vertexColors: true }));
+  scene.add(flowPts);
 
   // A few static stars for depth.
   const sp = new Float32Array(600 * 3);
@@ -62,7 +63,8 @@ function start(THREE, OrbitControls) {
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3));
   const starMat = new THREE.PointsMaterial({ size: 0.04, transparent: true, opacity: 0.6 });
-  scene.add(new THREE.Points(starGeo, starMat));
+  const starPts = new THREE.Points(starGeo, starMat);
+  scene.add(starPts);
 
   // Labels M0..M5: buttons that open the milestone text (already in the current language).
   const labels = pts.map((_, i) => {
@@ -118,7 +120,10 @@ function start(THREE, OrbitControls) {
 
   const v = new THREE.Vector3(), p = new THREE.Vector3(), tmp = new THREE.Color();
   function tick(time) {
-    controls.autoRotate = performance.now() > busyUntil;
+    const O = window.jarvisOpts || {};
+    controls.autoRotate = O.rotate !== false && performance.now() > busyUntil;
+    flowPts.visible = O.particles !== false; starPts.visible = O.stars !== false;
+    labels.forEach(l => { l.hidden = O.labels === false; });
     controls.update();
     halos.forEach((h, i) => h.scale.setScalar(1 + (isNext[i] ? 0.45 : 0.2) * Math.sin(time * 0.004 + i)));
     ring.rotation.x = time * 0.001; ring.rotation.y = time * 0.0007;

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="d3.title">jarvis-home — 3D</title>
+<meta name="description" content="A Jarvis-style voice assistant on a Linux PC with VITURE Pro glasses, an Android neckband, a camera and a headset. Runs on local models.">
+<script>
+  // Apply the saved or system theme before first paint to avoid a flash.
+  (function () {
+    var t = localStorage.getItem("theme");
+    if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="stylesheet" href="style.css?v=10">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js?v=10" } }</script>
+
+</head>
+<body>
+<canvas id="bg" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;display:none"></canvas>
+<main>
+<div class="controls">
+  <nav class="tabs"><a href="index.html" data-i18n="nav.home">Overview</a> <a href="devices.html" data-i18n="nav.dev">Devices</a> <a href="3d.html" aria-current="page" data-i18n="nav.3d">3D</a></nav>
+  <label><span data-i18n="ui.lang">Language</span>
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="uk">Українська</option>
+      <option value="ru">Русский</option>
+    </select>
+  </label>
+  <label><span data-i18n="ui.theme">Theme</span>
+    <select id="theme">
+      <option value="dark" data-i18n="theme.dark">Dark</option>
+      <option value="light" data-i18n="theme.light">Light</option>
+      <option value="neutral" data-i18n="theme.neutral">Neutral</option>
+      <option value="contrast" data-i18n="theme.contrast">High contrast</option>
+      <option value="rain" data-i18n="theme.rain">Code rain</option>
+      <option value="hud" data-i18n="theme.hud">HUD</option>
+      <option value="space" data-i18n="theme.space">Deep space</option>
+    </select>
+  </label>
+</div>
+
+<header>
+  <h1><span>jarvis</span>-home</h1>
+  <p class="lead" data-i18n="d3.lead">The whole ecosystem in 3D: build a setup, explore it with your fingers, follow the data.</p>
+</header>
+
+<h2 id="map" data-i18n="map.h">System map</h2>
+<p class="muted" data-i18n="map.lead">Tap a part to fly to it. Tap the PC to open it and see the services inside. Tap empty space to go back.</p>
+<div class="rm-bar"><button id="map-toggle" type="button" aria-pressed="false">3D</button> <span id="map-status" class="muted" role="status">3D: the script did not load</span></div>
+<div id="map3d" class="roadmap3d map3d" hidden></div>
+<div id="map-tools" class="chips tools"></div>
+<div id="map-legend" class="legend"></div>
+<p class="muted" data-i18n="map.list">All parts:</p>
+<div id="map-chips" class="chips"></div>
+<div id="map-conf" class="card map-panel"></div>
+<div id="map-panel" class="card map-panel" aria-live="polite"></div>
+
+
+<h2 data-i18n="rm.h">Roadmap</h2>
+<div id="rm-bar" class="rm-bar"><button id="rm-toggle" type="button" aria-pressed="false">3D</button> <span id="rm-status" class="muted" role="status">3D: the script did not load</span></div>
+<div id="roadmap3d" class="roadmap3d" hidden><div class="rm-tip" hidden></div></div>
+<div id="rm-bar" class="rm-bar"><button id="rm-toggle" type="button" aria-pressed="false">3D</button> <span id="rm-status" class="muted" role="status">3D: the script did not load</span></div>
+<div id="roadmap3d" class="roadmap3d" hidden><div class="rm-tip" hidden></div></div>
+<ol class="roadmap" start="0">
+  <li id="ms-0"><div class="rm-head"><strong class="rm-title" data-i18n="m0.t">Voice loop on the PC</strong> <span class="status next" data-i18n="st.next">next</span><br><span data-i18n="m0.d">Push-to-talk → speech to text → LLM → speech. Measure VRAM and latency.</span></div>
+    <details><summary data-i18n="rm.more">Checklist and done-when</summary><ul class="check"><li data-i18n="m0.c1">Ollama with one 7–8B model answers in the chosen language</li><li data-i18n="m0.c2">faster-whisper transcribes a phrase from the headset mic on the GPU</li><li data-i18n="m0.c3">Piper speaks a sentence through the headset</li><li data-i18n="m0.c4">One script: push-to-talk → STT → LLM (streaming) → TTS</li><li data-i18n="m0.c5">Measure VRAM per model and speech-end → first-audio latency</li></ul><p><strong data-i18n="rm.done">Done when:</strong> <span data-i18n="m0.done">5 questions in a row get spoken answers, each starting within ~2 s.</span></p><p class="touch-row"><span data-i18n="rm.touch">Touches:</span> <span class="touch" data-nodes="headset,wake,stt,llm,tts,gpu"></span></p></details></li>
+  <li id="ms-1"><div class="rm-head"><strong class="rm-title" data-i18n="m1.t">Live UI and tools</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m1.d">Web page with every step live; timers, PC status, confirmation for changing actions.</span></div>
+    <details><summary data-i18n="rm.more">Checklist and done-when</summary><ul class="check"><li data-i18n="m1.c1">Web page with live transcript, streaming answer, loaded models, VRAM</li><li data-i18n="m1.c2">Wake word (or keep push-to-talk)</li><li data-i18n="m1.c3">3 read-only tools: time, timer, PC status</li><li data-i18n="m1.c4">Confirmation flow for a tool that changes something</li></ul><p><strong data-i18n="rm.done">Done when:</strong> <span data-i18n="m1.done">The page shows every step live, and a timer set by voice rings on time.</span></p><p class="touch-row"><span data-i18n="rm.touch">Touches:</span> <span class="touch" data-nodes="orch,ui,wake,lt1,lt2"></span></p></details></li>
+  <li id="ms-2"><div class="rm-head"><strong class="rm-title" data-i18n="m2.t">Camera</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m2.d">"What do you see?" answered from one camera frame.</span></div>
+    <details><summary data-i18n="rm.more">Checklist and done-when</summary><ul class="check"><li data-i18n="m2.c1">Camera frame grab with an on-screen indicator</li><li data-i18n="m2.c2">A VLM loaded on demand answers about the current frame</li><li data-i18n="m2.c3">STT + LLM + VLM fit in 16 GB, or the scheduler swaps cleanly</li></ul><p><strong data-i18n="rm.done">Done when:</strong> <span data-i18n="m2.done">3 different objects get 3 correct descriptions, and the voice loop still works after.</span></p><p class="touch-row"><span data-i18n="rm.touch">Touches:</span> <span class="touch" data-nodes="camera,vision,gpu"></span></p></details></li>
+  <li id="ms-3"><div class="rm-head"><strong class="rm-title" data-i18n="m3.t">Glasses and neckband</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m3.d">Desk mode on the PC, walk-around mode through the neckband.</span></div>
+    <details><summary data-i18n="rm.more">Checklist and done-when</summary><ul class="check"><li data-i18n="m3.c1">Desk mode: the UI full screen on the glasses as a PC monitor</li><li data-i18n="m3.c2">Walk-around mode: the neckband browser opens the UI over the LAN</li><li data-i18n="m3.c3">Audio path chosen and working away from the desk</li><li data-i18n="m3.c4">LAN access is opt-in and limited to the home network</li></ul><p><strong data-i18n="rm.done">Done when:</strong> <span data-i18n="m3.done">A full voice question and answer works with the glasses on the neckband, away from the desk.</span></p><p class="touch-row"><span data-i18n="rm.touch">Touches:</span> <span class="touch" data-nodes="glasses,neckband,phone,ui"></span></p></details></li>
+  <li id="ms-4"><div class="rm-head"><strong class="rm-title" data-i18n="m4.t">Own documents (RAG)</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m4.d">Answers from own books and notes, with file and page citations.</span></div>
+    <details><summary data-i18n="rm.more">Checklist and done-when</summary><ul class="check"><li data-i18n="m4.c1">Index a folder of books and notes (PDF, Markdown)</li><li data-i18n="m4.c2">Answers cite file and page</li><li data-i18n="m4.c3">Indexing runs in the background with progress in the UI</li></ul><p><strong data-i18n="rm.done">Done when:</strong> <span data-i18n="m4.done">10 questions get correct answers with correct citations; an uncovered one gets “not in your documents”.</span></p><p class="touch-row"><span data-i18n="rm.touch">Touches:</span> <span class="touch" data-nodes="rag,llm"></span></p></details></li>
+  <li id="ms-5"><div class="rm-head"><strong class="rm-title" data-i18n="m5.t">Gallery and background jobs</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m5.d">Heavy jobs queued by voice; results in a 3D gallery in the glasses.</span></div>
+    <details><summary data-i18n="rm.more">Checklist and done-when</summary><ul class="check"><li data-i18n="m5.c1">GPU scheduler: exclusive heavy jobs, fast profile restored after</li><li data-i18n="m5.c2">Background queue: image generation, long summaries</li><li data-i18n="m5.c3">Gallery: a 3D space in the glasses with generated images and notes</li></ul><p><strong data-i18n="rm.done">Done when:</strong> <span data-i18n="m5.done">A job queued by voice finishes while you are away, and its result shows in the gallery.</span></p><p class="touch-row"><span data-i18n="rm.touch">Touches:</span> <span class="touch" data-nodes="heavy,img,glasses,gpu"></span></p></details></li>
+</ol>
+
+<footer>
+  <a href="index.html" data-i18n="nav.home">Overview</a> ·
+  <a href="https://github.com/irreligious86/jarvis-home" data-i18n="ft.src">source repository</a>
+</footer>
+</main>
+<script src="i18n.js?v=10"></script>
+<script type="module" src="systemmap.js?v=10"></script>
+<script type="module" src="roadmap3d.js?v=10"></script>
+</body>
+</html>

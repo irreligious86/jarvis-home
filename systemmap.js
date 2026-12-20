@@ -2,8 +2,8 @@
 // Tap: details of a part or a link. Hold: add or remove a device from the setup.
 // The Linux PC is the fixed core of every setup. Chips, panel and configurator work
 // without WebGL; the 3D scene is an extra loaded by lazy3d.js.
-import { setup3d, themeColors, makeControls } from "./lazy3d.js?v=9";
-import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=9";
+import { setup3d, themeColors, makeControls } from "./lazy3d.js?v=10";
+import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=10";
 
 const box = document.getElementById("map3d");
 const chips = document.getElementById("map-chips");
@@ -16,6 +16,10 @@ const FLOW_VARS = { audio: "--warn", text: "--accent", tokens: "--ok", video: "-
 const ST_COL = { on: "#3ddc84", can: "#ffd23f", no: "#5b616e" };
 
 // ---- State -------------------------------------------------------------------
+// Animation switches, shared with roadmap3d.js through window.jarvisOpts.
+const opts = Object.assign({ flows: true, particles: true, rotate: true, stars: true, labels: true, detail: innerWidth >= 700 },
+  JSON.parse(localStorage.getItem("map-opts") || "{}"));
+window.jarvisOpts = opts;
 let sel = null;            // { node: id } | { link: index } | null
 const active = new Set();  // devices in the setup (the PC is implicit)
 const hooks = new Set();   // the 3D scene subscribes here
@@ -92,6 +96,18 @@ function render() {
   legend.innerHTML = Object.keys(FLOW_VARS)
     .map(k => `<span><i style="background:var(${FLOW_VARS[k]})"></i>${FLOW_NAMES[L][k]}</span>`).join("");
 
+  // Animation switches.
+  const tools = document.getElementById("map-tools");
+  if (tools) {
+    tools.innerHTML = Object.keys(opts).map(k =>
+      `<button type="button" class="chip${opts[k] ? " on" : ""}" aria-pressed="${opts[k]}" data-opt="${k}">${K.opt[k]}</button>`).join("");
+    tools.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => {
+      opts[b.dataset.opt] = !opts[b.dataset.opt];
+      localStorage.setItem("map-opts", JSON.stringify(opts));
+      changed();
+    }));
+  }
+
   // Configurator summary.
   const lines = [];
   if (!configuring()) lines.push(K.empty);
@@ -162,13 +178,15 @@ function render() {
 }
 
 if (box && chips && panel && conf) {
+  const h = location.hash.match(/^#node=(\w+)/);
+  if (h && byId[h[1]]) sel = { node: h[1] };
   render();
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   setup3d({ box, btn: document.getElementById("map-toggle"), note: document.getElementById("map-status"), key: "map3d", start });
 }
 
 // ---- 3D part -----------------------------------------------------------------
-function start(THREE, OrbitControls) {
+async function start(THREE, OrbitControls) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   box.prepend(renderer.domElement);
@@ -177,52 +195,30 @@ function start(THREE, OrbitControls) {
   camera.position.set(0, 3, 13);
   const controls = makeControls(OrbitControls, camera, renderer, box);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x222233, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(4, 6, 8); scene.add(sun);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(4, 6, 8); scene.add(sun);
 
   const caseMat = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide });
   const edgeMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.9 });
-  const fanMat = new THREE.MeshBasicMaterial();
 
-  // Low-poly shapes; each node has its own body and glow material so it can be recoloured.
+  // Detailed procedural models (models.js); each node has its own body and glow material.
+  const { RoomEnvironment } = await import("./vendor/three/RoomEnvironment.js?v=10");
+  const { makeModels } = await import("./models.js?v=10");
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const kits = {};
   function shape(n) {
-    const g = new THREE.Group();
-    const bm = new THREE.MeshStandardMaterial({ metalness: 0.35, roughness: 0.55, flatShading: true });
+    const bm = new THREE.MeshStandardMaterial({ metalness: 0.45, roughness: 0.4 });
     const gl = new THREE.MeshBasicMaterial();
-    const B = (w, h, d, m = bm) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-    const C = (r, h, m = bm, seg = 12) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m);
-    const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
-    switch (n.shape) {
-      case "case": {
-        const f = B(2.6, 3, 1.5, caseMat); f.userData.caseFace = true; g.add(f);
-        g.add(new THREE.LineSegments(new THREE.EdgesGeometry(f.geometry), edgeMat));
-        const fan = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.03, 6, 24), fanMat);
-        g.add(at(fan, 0.85, 1.05, 0.76)); g.userData.fan = fan;
-        break;
-      }
-      case "gpu": g.add(B(1.3, 0.14, 0.5)); [-0.32, 0.32].forEach(x => g.add(at(C(0.17, 0.05, gl, 16), x, -0.09, 0))); g.add(at(B(1.2, 0.02, 0.04, gl), 0, 0.08, 0.24)); break;
-      case "chip": g.add(B(0.45, 0.06, 0.45)); g.add(at(B(0.25, 0.05, 0.25, gl), 0, 0.05, 0)); break;
-      case "module": g.add(B(0.5, 0.3, 0.3)); g.add(at(B(0.38, 0.06, 0.01, gl), 0, 0.05, 0.155)); break;
-      case "disk": [0, 0.11, 0.22].forEach(y => g.add(at(C(0.22, 0.08, bm, 16), 0, y - 0.11, 0))); g.add(at(C(0.23, 0.015, gl, 16), 0, 0.15, 0)); break;
-      case "screen": g.add(B(0.6, 0.38, 0.04)); g.add(at(B(0.52, 0.3, 0.01, gl), 0, 0, 0.025)); break;
-      case "headset":
-        g.add(new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 6, 20, Math.PI), bm));
-        [-0.45, 0.45].forEach(x => { g.add(at(C(0.16, 0.12, bm, 14), x, 0, 0).rotateZ(Math.PI / 2)); g.add(at(C(0.1, 0.13, gl, 14), x, 0, 0).rotateZ(Math.PI / 2)); });
-        break;
-      case "camera": g.add(B(0.6, 0.4, 0.35)); g.add(at(C(0.13, 0.18, gl, 16), 0, 0, 0.25).rotateX(Math.PI / 2)); g.add(at(B(0.2, 0.2, 0.2), 0, -0.3, 0)); break;
-      case "glasses":
-        [-0.3, 0.3].forEach(x => { g.add(at(B(0.5, 0.24, 0.07), x, 0, 0)); g.add(at(B(0.42, 0.17, 0.01, gl), x, 0, 0.04)); });
-        g.add(at(B(0.12, 0.04, 0.05), 0, 0.06, 0)); [-0.56, 0.56].forEach(x => g.add(at(B(0.04, 0.04, 0.8), x, 0.04, -0.4)));
-        break;
-      case "neckband": { const t = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.09, 8, 28, Math.PI * 1.4), bm); t.rotation.set(Math.PI / 2, 0, Math.PI * 0.8); g.add(t); g.add(at(B(0.12, 0.05, 0.12, gl), 0, 0.08, 0.55)); break; }
-      case "phone": g.add(B(0.42, 0.85, 0.05)); g.add(at(B(0.36, 0.76, 0.01, gl), 0, 0, 0.03)); break;
-      case "laptop": { g.add(B(0.95, 0.05, 0.62)); const s = new THREE.Group(); s.add(at(B(0.95, 0.6, 0.04), 0, 0.3, 0)); s.add(at(B(0.86, 0.5, 0.01, gl), 0, 0.3, 0.025)); s.rotation.x = -0.25; g.add(at(s, 0, 0.02, -0.31)); break; }
-    }
+    const lo = !opts.detail;
+    const g = (kits[lo] || (kits[lo] = makeModels(THREE, lo))).build(n.shape, bm, gl, { caseMat, edgeMat });
     Object.assign(g.userData, { id: n.id, bm, gl });
     return g;
   }
 
   const objs = {}, svcs = NODES.filter(n => n.kind === "svc");
+  function buildNodes() {
   NODES.forEach(n => {
+    if (objs[n.id]) scene.remove(objs[n.id]);
     const o = shape(n);
     o.userData.home = new THREE.Vector3(...n.pos);
     if (n.kind === "svc") {
@@ -233,6 +229,8 @@ function start(THREE, OrbitControls) {
     o.position.copy(o.userData.home);
     scene.add(o); objs[n.id] = o;
   });
+  }
+  buildNodes();
 
   // Links (tappable) and flowing particles.
   const P = 7, linkPos = new Float32Array(LINKS.length * 6), linkCol = new Float32Array(LINKS.length * 6);
@@ -247,19 +245,21 @@ function start(THREE, OrbitControls) {
   const flowGeo = new THREE.BufferGeometry();
   flowGeo.setAttribute("position", new THREE.BufferAttribute(fPos, 3));
   flowGeo.setAttribute("color", new THREE.BufferAttribute(fCol, 3));
-  scene.add(new THREE.Points(flowGeo, new THREE.PointsMaterial({ size: 0.11, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const flowObj = new THREE.Points(flowGeo, new THREE.PointsMaterial({ size: 0.11, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(flowObj);
 
   const sp = new Float32Array(500 * 3);
   for (let i = 0; i < sp.length; i++) sp[i] = (Math.random() - 0.5) * 50;
   const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3));
   const starMat = new THREE.PointsMaterial({ size: 0.05, transparent: true, opacity: 0.5 });
-  scene.add(new THREE.Points(starGeo, starMat));
+  const starObj = new THREE.Points(starGeo, starMat);
+  scene.add(starObj);
 
   // Colours: theme colours when idle (dimmed), green / yellow / grey while building a setup.
   function applyColors() {
     const c = themeColors(THREE), bodyBase = c("--box").lerp(c("--muted"), 0.35), bg = c("--bg");
     const S = k => new THREE.Color(ST_COL[k]);
-    caseMat.color = c("--accent"); starMat.color = c("--text"); fanMat.color = c("--accent");
+    caseMat.color = c("--accent"); starMat.color = c("--text");
     edgeMat.color = configuring() ? S("on") : c("--accent");
     NODES.forEach(n => {
       const { bm, gl } = objs[n.id].userData, st = devState(n.id);
@@ -334,7 +334,9 @@ function start(THREE, OrbitControls) {
   let isOpen = false, flying = false, busyUntil = 0;
   controls.addEventListener("start", () => { flying = false; busyUntil = Infinity; });
   controls.addEventListener("end", () => { busyUntil = performance.now() + 4000; });
+  let builtDetail = opts.detail;
   hooks.add(() => {
+    if (builtDetail !== opts.detail) { builtDetail = opts.detail; buildNodes(); }
     const s = sel && sel.node && byId[sel.node];
     isOpen = !!s && (s.id === "pc" || s.kind === "svc");
     flying = true; applyColors();
@@ -363,8 +365,9 @@ function start(THREE, OrbitControls) {
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }).observe(box);
 
-  const caseObj = objs.pc;
   function tick(time) {
+    const caseObj = objs.pc;
+    linkObj.visible = opts.flows; flowObj.visible = opts.particles; starObj.visible = opts.stars;
     svcs.forEach(n => {
       const o = objs[n.id];
       o.position.lerp(isOpen ? o.userData.ring : o.userData.home, 0.08);
@@ -389,7 +392,7 @@ function start(THREE, OrbitControls) {
       camera.position.lerp(wantPos, 0.06); controls.target.lerp(wantTo, 0.08);
       if (camera.position.distanceTo(wantPos) < 0.05 && controls.target.distanceTo(wantTo) < 0.05) flying = false;
     }
-    controls.autoRotate = !sel && !flying && performance.now() > busyUntil;
+    controls.autoRotate = opts.rotate && !sel && !flying && performance.now() > busyUntil;
     controls.update();
 
     LINKS.forEach(([from, to], i) => {
@@ -405,7 +408,7 @@ function start(THREE, OrbitControls) {
     linkGeo.computeBoundingSphere();
 
     NODES.forEach(n => {
-      const lb = labels[n.id], show = n.kind !== "svc" ? !(isOpen && n.id === "pc") : isOpen;
+      const lb = labels[n.id], show = opts.labels && (n.kind !== "svc" ? !(isOpen && n.id === "pc") : isOpen);
       objs[n.id].getWorldPosition(v); v.project(camera);
       const vis = show && v.z < 1;
       lb.hidden = !vis;

@@ -13,15 +13,14 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=9">
-<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js?v=9" } }</script>
+<link rel="stylesheet" href="style.css?v=10">
 
 </head>
 <body>
 <canvas id="bg" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;display:none"></canvas>
 <main>
 <div class="controls">
-  <nav class="tabs"><a href="index.html" aria-current="page" data-i18n="nav.home">Overview</a> <a href="devices.html" data-i18n="nav.dev">Devices</a></nav>
+  <nav class="tabs"><a href="index.html" aria-current="page" data-i18n="nav.home">Overview</a> <a href="devices.html" data-i18n="nav.dev">Devices</a> <a href="3d.html" data-i18n="nav.3d">3D</a></nav>
   <label><span data-i18n="ui.lang">Language</span>
     <select id="lang">
       <option value="en">English</option>
@@ -127,15 +126,11 @@
 </figcaption>
 </figure>
 
-<h2 id="map" data-i18n="map.h">System map</h2>
-<p class="muted" data-i18n="map.lead">Tap a part to fly to it. Tap the PC to open it and see the services inside. Tap empty space to go back.</p>
-<div class="rm-bar"><button id="map-toggle" type="button" aria-pressed="false">3D</button> <span id="map-status" class="muted" role="status">3D: the script did not load</span></div>
-<div id="map3d" class="roadmap3d map3d" hidden></div>
-<div id="map-legend" class="legend"></div>
-<p class="muted" data-i18n="map.list">All parts:</p>
-<div id="map-chips" class="chips"></div>
-<div id="map-conf" class="card map-panel"></div>
-<div id="map-panel" class="card map-panel" aria-live="polite"></div>
+<div class="card teaser">
+  <h3 data-i18n="t3.h">3D view</h3>
+  <p data-i18n="t3.p">An interactive 3D map of the PC and every device: hold devices to build a setup, explore with your fingers, tap links to see what flows through them. Plus an animated roadmap.</p>
+  <p><a class="chip" href="3d.html" data-i18n="t3.go">Open the 3D view</a></p>
+</div>
 
 <h2 data-i18n="hw.h">Hardware</h2>
 <div class="table-wrap"><table>
@@ -166,8 +161,6 @@
 <p data-i18n="gpu.lat">Latency target: about <strong>1–2 s</strong> from the end of a spoken phrase to the first word of the answer.</p>
 
 <h2 data-i18n="rm.h">Roadmap</h2>
-<div id="rm-bar" class="rm-bar"><button id="rm-toggle" type="button" aria-pressed="false">3D</button> <span id="rm-status" class="muted" role="status">3D: the script did not load</span></div>
-<div id="roadmap3d" class="roadmap3d" hidden><div class="rm-tip" hidden></div></div>
 <ol class="roadmap" start="0">
   <li id="ms-0"><div class="rm-head"><strong class="rm-title" data-i18n="m0.t">Voice loop on the PC</strong> <span class="status next" data-i18n="st.next">next</span><br><span data-i18n="m0.d">Push-to-talk → speech to text → LLM → speech. Measure VRAM and latency.</span></div>
     <details><summary data-i18n="rm.more">Checklist and done-when</summary><ul class="check"><li data-i18n="m0.c1">Ollama with one 7–8B model answers in the chosen language</li><li data-i18n="m0.c2">faster-whisper transcribes a phrase from the headset mic on the GPU</li><li data-i18n="m0.c3">Piper speaks a sentence through the headset</li><li data-i18n="m0.c4">One script: push-to-talk → STT → LLM (streaming) → TTS</li><li data-i18n="m0.c5">Measure VRAM per model and speech-end → first-audio latency</li></ul><p><strong data-i18n="rm.done">Done when:</strong> <span data-i18n="m0.done">5 questions in a row get spoken answers, each starting within ~2 s.</span></p><p class="touch-row"><span data-i18n="rm.touch">Touches:</span> <span class="touch" data-nodes="headset,wake,stt,llm,tts,gpu"></span></p></details></li>
@@ -203,8 +196,7 @@
   <a href="https://github.com/irreligious86/jarvis-home/blob/main/ROADMAP.md" data-i18n="ft.road">roadmap</a>
 </footer>
 </main>
-<script src="i18n.js?v=9"></script>
-<script type="module" src="systemmap.js?v=9"></script>
-<script type="module" src="roadmap3d.js?v=9"></script>
+<script src="i18n.js?v=10"></script>
+<script type="module" src="touchchips.js?v=10"></script>
 </body>
 </html>
