@@ -2,9 +2,12 @@
 // Tap: details of a part or a link. Hold: add or remove a device from the setup.
 // The Linux PC is the fixed core of every setup. Chips, panel and configurator work
 // without WebGL; the 3D scene is an extra loaded by lazy3d.js.
-import { setup3d, themeColors, makeControls, makeFullscreen, reduce } from "./lazy3d.js?v=12";
-import { makePulseMaterial } from "./pulses.js?v=12";
-import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=12";
+import { setup3d, themeColors, makeControls, makeFullscreen, reduce } from "./lazy3d.js?v=13";
+import { makePulseMaterial } from "./pulses.js?v=13";
+// Reduced motion only stills the scene when the user hasn't switched 3D on themselves with the button:
+// the button is how 3D starts at all under "reduce", so pressing it means they want it animated.
+const still = () => reduce && localStorage.getItem("map3d") !== "on";
+import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=13";
 
 const box = document.getElementById("map3d");
 const chips = document.getElementById("map-chips");
@@ -207,8 +210,8 @@ async function start(THREE, OrbitControls) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x222233, 0.7));
   const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(4, 6, 8); scene.add(sun);
   const rim = new THREE.DirectionalLight(0xffffff, 1.6); rim.position.set(-5, 3, -7); scene.add(rim);
-  const { RoomEnvironment } = await import("./vendor/three/RoomEnvironment.js?v=12");
-  const { makeModels } = await import("./models.js?v=12");
+  const { RoomEnvironment } = await import("./vendor/three/RoomEnvironment.js?v=13");
+  const { makeModels } = await import("./models.js?v=13");
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
@@ -295,6 +298,7 @@ async function start(THREE, OrbitControls) {
   flowGeo.setAttribute("aKind", new THREE.BufferAttribute(fKind, 1));
   const pulseMat = makePulseMaterial(THREE, 0.28);
   const flowObj = new THREE.Points(flowGeo, pulseMat);
+  flowObj.frustumCulled = false; // positions move every frame; the initial bounding sphere is stale
   scene.add(flowObj);
 
   const sp = new Float32Array(500 * 3);
@@ -347,7 +351,7 @@ async function start(THREE, OrbitControls) {
       for (let k = 0; k < 2; k++) linkTo.set([line.r, line.g, line.b], i * 6 + k * 3);
       for (let p = 0; p < P; p++) fTo.set([dot.r, dot.g, dot.b], (i * P + p) * 3);
     });
-    tween = reduce ? 1 : 45;
+    tween = still() ? 1 : 45;
   }
   // One step of the fade towards the targets; the last step lands on them exactly.
   function easeColors() {
@@ -493,14 +497,14 @@ async function start(THREE, OrbitControls) {
     if (flying) {
       if (flyT0 < 0) { flyT0 = time; fromPos.copy(camera.position); fromTo.copy(controls.target); }
       want();
-      const t = reduce ? 1 : Math.min(1, (time - flyT0) / 900), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
+      const t = still() ? 1 : Math.min(1, (time - flyT0) / 900), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
       camera.position.lerpVectors(fromPos, wantPos, e); controls.target.lerpVectors(fromTo, wantTo, e);
       if (t === 1) flying = false;
     }
     if (tween > 0) easeColors();
     // The webcam's status LED: a smooth blue pulse about once a second, steady with reduced motion, off when greyed out.
     for (let i = 0; i < blinks.length; i++) {
-      const bl = objs[blinks[i].id].userData.blink, lit = stOf[blinks[i].id] === "no" ? 0 : reduce ? 1 : 0.5 - 0.5 * Math.cos(time * 0.00628);
+      const bl = objs[blinks[i].id].userData.blink, lit = stOf[blinks[i].id] === "no" ? 0 : still() ? 1 : 0.5 - 0.5 * Math.cos(time * 0.00628);
       bl.mat.emissiveIntensity = lit * 2.8; bl.glow.material.opacity = lit * 0.9;
     }
     controls.autoRotate = opts.rotate && !sel && !flying && performance.now() > busyUntil;
@@ -509,7 +513,7 @@ async function start(THREE, OrbitControls) {
     for (let i = 0; i < LINKS.length; i++) {
       objs[LINKS[i][0]].getWorldPosition(a); objs[LINKS[i][1]].getWorldPosition(b);
       a.toArray(linkPos, i * 6); b.toArray(linkPos, i * 6 + 3);
-      const t0 = reduce ? 0 : time * (wireless[i] ? 0.00032 : 0.00045);
+      const t0 = still() ? 0 : time * (wireless[i] ? 0.00032 : 0.00045);
       for (let p = 0; p < P; p++) {
         const head = (t0 + Math.floor(p / TRAIL) / PULSES + i * 0.13) % 1;
         v.copy(a).lerp(b, Math.max(0, head - (p % TRAIL) * 0.014)).toArray(fPos, (i * P + p) * 3);

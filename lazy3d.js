@@ -41,7 +41,7 @@ export function setup3d({ box, btn, note, key, start }) {
       io.disconnect();
       try {
         const THREE = await import("three"); // mapped by the importmap in the page
-        const { OrbitControls } = await import("./vendor/three/OrbitControls.js?v=12");
+        const { OrbitControls } = await import("./vendor/three/OrbitControls.js?v=13");
         await start(THREE, OrbitControls);
         started = true;
         if (state === "load") show("on");

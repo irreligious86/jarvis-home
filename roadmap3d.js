@@ -1,7 +1,7 @@
 // Animated 3D roadmap. The text list (ol.roadmap) always stays on the page;
 // lazy3d.js handles the on/off button, the status line and loading three.js.
-import { setup3d, themeColors, makeControls } from "./lazy3d.js?v=12";
-import { makePulseMaterial } from "./pulses.js?v=12";
+import { setup3d, themeColors, makeControls } from "./lazy3d.js?v=13";
+import { makePulseMaterial } from "./pulses.js?v=13";
 
 const box = document.getElementById("roadmap3d");
 const items = [...document.querySelectorAll("ol.roadmap > li")];
@@ -61,6 +61,7 @@ function start(THREE, OrbitControls) {
   flow.setAttribute("aKind", new THREE.BufferAttribute(kind, 1));
   const pulseMat = makePulseMaterial(THREE, 0.16);
   const flowPts = new THREE.Points(flow, pulseMat);
+  flowPts.frustumCulled = false;
   scene.add(flowPts);
 
   // A few static stars for depth.
