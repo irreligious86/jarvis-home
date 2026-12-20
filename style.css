@@ -40,7 +40,7 @@ body {
   font: 16px/1.6 var(--font);
 }
 main { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 16px 16px 64px; }
-#bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; }
+#bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none !important; }
 
 .controls { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
 .controls label { display: flex; gap: 6px; align-items: center; }
@@ -48,7 +48,17 @@ main { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding
 .tabs a { padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; }
 .tabs a[aria-current="page"] { background: var(--panel); border-color: var(--accent); }
 .card + .card, .card .table-wrap { margin-top: 12px; }
-select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; }
+select {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  background-color: var(--box); color: var(--text); font: inherit;
+  border: 1px solid var(--accent); border-radius: 6px; box-shadow: var(--glow);
+  padding: 5px 30px 5px 10px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%;
+  background-size: 5px 5px; background-repeat: no-repeat;
+}
+select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+option { background: var(--box); color: var(--text); }
 
 header { padding: 32px 0 16px; border-bottom: 1px solid var(--line); }
 h1 { margin: 0; font-size: 2.2rem; letter-spacing: .02em; }
@@ -95,7 +105,7 @@ a { color: var(--accent); }
 footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 
 /* Extras for the three styled themes. */
-[data-theme="rain"] #bg, [data-theme="space"] #bg { display: block; }
+[data-theme="rain"] #bg, [data-theme="space"] #bg { display: block !important; }
 [data-theme="rain"] .card, [data-theme="hud"] .card, [data-theme="space"] .card { box-shadow: var(--glow); }
 
 [data-theme="hud"] body {
