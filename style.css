@@ -44,6 +44,10 @@ main { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding
 
 .controls { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
 .controls label { display: flex; gap: 6px; align-items: center; }
+.tabs { margin-right: auto; display: flex; gap: 4px; }
+.tabs a { padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; }
+.tabs a[aria-current="page"] { background: var(--panel); border-color: var(--accent); }
+.card + .card, .card .table-wrap { margin-top: 12px; }
 select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; }
 
 header { padding: 32px 0 16px; border-bottom: 1px solid var(--line); }

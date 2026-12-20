@@ -11,7 +11,7 @@ the device. Fill in the real values as each milestone touches the device.
 | CPU | AMD Ryzen 9 9900X (12 cores / 24 threads) | Wake word, VAD, TTS (Piper) and the orchestrator run here, keeping the GPU free |
 | RAM | 32 GB DDR5-6000 | Enough for partial CPU offload of a bigger LLM, but slow. 64 GB would help heavy mode |
 | Storage | 1 TB NVMe (Samsung 990 PRO); second NVMe planned for models | Models are large: plan ~200–400 GB for LLMs, Whisper, vision, FLUX, embeddings |
-| OS | Ubuntu-based Linux **(verify exact distro/version)** | Target platform for everything here |
+| OS | Dual boot: Windows and Zorin OS 18 (Ubuntu-based) | Jarvis targets the Linux side |
 | Mic | none built in | Audio input comes from the headset (or a USB mic, see below) |
 | Network | onboard Wi-Fi + Ethernet | Neckband talks to the PC over the home LAN |
 | Power | mains, with a home battery system as backup | Long background jobs; PC must not sleep while it serves |
@@ -31,8 +31,9 @@ the device. Fill in the real values as each milestone touches the device.
 - Android device worn around the neck; the glasses plug into it.
 - Role in this project: a thin client. It shows the assistant UI (browser or app) and
   can carry audio, while all models run on the PC over Wi-Fi.
-- Android version, camera (if any), mic, and whether a browser runs full screen on the
-  glasses **(verify)**. adb access steps exist in the viture-world prototype notes.
+- Has a camera, but per VITURE support pages it only detects hand gestures and cannot
+  be switched on manually, so Jarvis needs its own camera.
+- Android version, mic, and whether a browser runs full screen on the glasses **(verify)**. adb access steps exist in the viture-world prototype notes.
 
 ## Bluetooth headset with mic — ears and mouth
 
@@ -53,7 +54,7 @@ Not bought yet. Candidates, simplest first:
 |--------|------|------|
 | USB UVC webcam on the PC (1080p) | Works with V4L2/OpenCV out of the box, often has a mic | Fixed place: sees the room, not what you see |
 | Phone as IP camera (RTSP/WebRTC app) | Already owned, mobile | Extra app, Wi-Fi latency, battery |
-| Neckband camera, if it has one | Sees roughly what you see | Unknown if present / accessible **(verify)** |
+| Neckband camera | — | Not usable: per VITURE support pages it only detects hand gestures and cannot be switched on manually |
 | Head-mounted USB camera | First-person view | Cabling, mounting |
 
 Recommendation for M2: a USB webcam on the PC. It is the shortest path to "the assistant

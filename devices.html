@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="dv.title">jarvis-home — devices</title>
+<meta name="description" content="The devices behind jarvis-home: home PC, phone, laptops, VITURE Pro glasses and neckband, and their role in the assistant.">
+<script>
+  (function () {
+    var t = localStorage.getItem("theme");
+    if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main>
+<div class="controls">
+  <nav class="tabs"><a href="index.html" data-i18n="nav.home">Overview</a><a href="devices.html" aria-current="page" data-i18n="nav.dev">Devices</a></nav>
+  <label><span data-i18n="ui.lang">Language</span>
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="uk">Українська</option>
+      <option value="ru">Русский</option>
+    </select>
+  </label>
+  <label><span data-i18n="ui.theme">Theme</span>
+    <select id="theme">
+      <option value="dark" data-i18n="theme.dark">Dark</option>
+      <option value="light" data-i18n="theme.light">Light</option>
+      <option value="neutral" data-i18n="theme.neutral">Neutral</option>
+      <option value="contrast" data-i18n="theme.contrast">High contrast</option>
+      <option value="rain" data-i18n="theme.rain">Code rain</option>
+      <option value="hud" data-i18n="theme.hud">HUD</option>
+      <option value="space" data-i18n="theme.space">Deep space</option>
+    </select>
+  </label>
+</div>
+
+<header>
+  <h1><span>jarvis</span>-home</h1>
+  <p class="lead" data-i18n="dv.lead">Every device in the ecosystem, what it is and what it does for the assistant.</p>
+  <p class="note" data-i18n="dv.legend">Specs marked * are not yet checked against the manufacturer's page or the device itself.</p>
+</header>
+
+<h2 data-i18n="dv.pc.h">Home PC "Voron PC" — the brain</h2>
+<div class="card">
+  <p data-i18n="dv.pc.role">Runs every model: speech recognition, the language model, vision, speech synthesis, document search and image generation. Serves the web UI to the glasses, the neckband and the phone.</p>
+  <div class="table-wrap"><table>
+    <tr><th>GPU</th><td>ASUS PRIME GeForce RTX 5060 Ti 16 GB OC — 4608 CUDA cores, 16 GB GDDR7, 128-bit, 759 AI TOPS, 180 W <span data-i18n="dv.ref">(reference specs)</span></td></tr>
+    <tr><th>CPU</th><td>AMD Ryzen 9 9900X — Zen 5, 12 / 24, 4.4–5.6 GHz, 64 MB L3, 120 W</td></tr>
+    <tr><th data-i18n="dv.mb">Motherboard</th><td>MSI MAG B850 TOMAHAWK MAX WIFI</td></tr>
+    <tr><th data-i18n="dv.ram">Memory</th><td>Kingston Fury Beast DDR5 32 GB (2 × 16 GB), 6000 MHz</td></tr>
+    <tr><th data-i18n="dv.ssd">Storage</th><td data-i18n="dv.pc.ssd">Samsung 990 PRO 1 TB NVMe; a second 2 TB NVMe for models is planned</td></tr>
+    <tr><th data-i18n="dv.psu">Power supply</th><td>MSI MAG A850GL PCIE5, 850 W</td></tr>
+    <tr><th data-i18n="dv.cool">Case and cooling</th><td data-i18n="dv.pc.cool">Vinga Ghost case, Arctic liquid cooler, 4 × ID-Cooling AS-120-K fans</td></tr>
+    <tr><th data-i18n="dv.os">OS</th><td data-i18n="dv.pc.os">Dual boot: Windows and Zorin OS 18 (Ubuntu-based). Jarvis targets the Linux side.</td></tr>
+    <tr><th data-i18n="dv.audio">Audio</th><td data-i18n="dv.pc.audio">No built-in microphone; a Bluetooth headset with a mic</td></tr>
+    <tr><th data-i18n="dv.power">Backup power</th><td data-i18n="dv.pc.power">A home-built battery system</td></tr>
+  </table></div>
+  <p class="muted" data-i18n="dv.pc.src">GPU and CPU figures: nvidia.com and amd.com product pages.</p>
+</div>
+
+<h2 data-i18n="dv.gl.h">VITURE Pro XR glasses — the display</h2>
+<div class="card">
+  <p data-i18n="dv.gl.role">A wearable screen with no compute of its own. Plugs into the PC (desk mode), the neckband (walk-around mode) or the phone, and shows the assistant UI or the gallery.</p>
+  <div class="table-wrap"><table>
+    <tr><th data-i18n="dv.disp">Display</th><td data-i18n="dv.gl.disp">1080p per eye, 120 Hz, side-by-side 3D 3840 × 1080; a 135-inch virtual screen</td></tr>
+    <tr><th data-i18n="dv.bright">Brightness</th><td data-i18n="dv.gl.bright">4000 nits (1000 nits perceived)</td></tr>
+    <tr><th data-i18n="dv.track">Tracking</th><td data-i18n="dv.gl.track">3DoF head tracking (beta feature)</td></tr>
+    <tr><th data-i18n="dv.audio">Audio</th><td data-i18n="dv.gl.audio">Stereo speakers; microphone not listed by the maker*</td></tr>
+    <tr><th data-i18n="dv.optics">Optics</th><td data-i18n="dv.gl.optics">Myopia dials up to −5.0 D</td></tr>
+    <tr><th data-i18n="dv.weight">Weight</th><td data-i18n="dv.gl.weight">77 g</td></tr>
+    <tr><th data-i18n="dv.conn">Connection</th><td data-i18n="dv.gl.conn">USB-C (video over USB-C DisplayPort on the PC*)</td></tr>
+  </table></div>
+  <p class="muted" data-i18n="dv.gl.src">Specs: viture.com.</p>
+</div>
+
+<h2 data-i18n="dv.nb.h">VITURE Pro Neckband — the mobile client</h2>
+<div class="card">
+  <p data-i18n="dv.nb.role">An Android device worn around the neck that powers the glasses on the move. In Jarvis it is a thin client: it opens the PC's web UI over the home Wi-Fi while all models stay on the PC.</p>
+  <div class="table-wrap"><table>
+    <tr><th>OS</th><td data-i18n="dv.nb.os">Android (version, chip, RAM not published by the maker*)</td></tr>
+    <tr><th data-i18n="dv.cam">Camera</th><td data-i18n="dv.nb.cam">Used only for hand-gesture detection and cannot be switched on manually, so Jarvis needs its own camera</td></tr>
+    <tr><th data-i18n="dv.conn">Connection</th><td data-i18n="dv.nb.conn">Wi-Fi; USB-C for charging and data; Bluetooth and microphone not listed*</td></tr>
+    <tr><th data-i18n="dv.bat">Battery</th><td data-i18n="dv.nb.bat">Charges in about 1.5 h; runtime depends on the glasses and use</td></tr>
+  </table></div>
+  <p class="muted" data-i18n="dv.nb.src">Specs: viture.com support pages.</p>
+</div>
+
+<h2 data-i18n="dv.ph.h">Samsung Galaxy S24 — the pocket client</h2>
+<div class="card">
+  <p data-i18n="dv.ph.role">Always with you. Can open the Jarvis UI over the home network, act as a remote mic or a camera stream later, and drive the glasses away from the PC.</p>
+  <div class="table-wrap"><table>
+    <tr><th data-i18n="dv.disp">Display</th><td data-i18n="dv.ph.disp">6.2 inches</td></tr>
+    <tr><th data-i18n="dv.ram">Memory</th><td>8 GB RAM</td></tr>
+    <tr><th data-i18n="dv.bat">Battery</th><td>4000 mAh</td></tr>
+    <tr><th data-i18n="dv.cam">Camera</th><td data-i18n="dv.ph.cam">50 MP wide, 12 MP ultra-wide, 10 MP telephoto (3× optical)</td></tr>
+    <tr><th>SoC</th><td data-i18n="dv.ph.soc">Depends on the region (Exynos or Snapdragon)*</td></tr>
+  </table></div>
+  <p class="muted" data-i18n="dv.ph.src">Specs: samsung.com.</p>
+</div>
+
+<h2 data-i18n="dv.lt.h">Laptops — spare hands</h2>
+<div class="grid">
+  <div class="card">
+    <h3>Panasonic Let's note CF-SX3</h3>
+    <p data-i18n="dv.lt1">Linux. A light 12.1-inch 1600 × 900 laptop with an Intel Core 4th-gen (Haswell) CPU; exact CPU and RAM of this unit to be added*. Role: a test client and a terminal into the PC, not for models.</p>
+  </div>
+  <div class="card">
+    <h3 data-i18n="dv.lt2.h">Windows laptop</h3>
+    <p data-i18n="dv.lt2">Model and specs: details coming. Role: a client for the web UI and Windows-only tools.</p>
+  </div>
+</div>
+
+<footer>
+  <a href="index.html" data-i18n="nav.home">Overview</a> ·
+  <a href="https://github.com/irreligious86/jarvis-home/blob/main/docs/HARDWARE.md" data-i18n="dv.hwdoc">hardware notes</a>
+</footer>
+</main>
+<script src="i18n.js"></script>
+</body>
+</html>
