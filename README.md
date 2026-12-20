@@ -41,3 +41,9 @@ Its ideas feed the gallery mode (M5); its code is not copied here wholesale.
 This repository is public. It contains hardware specs and design notes only. Local
 settings (network addresses, device IDs, paths to personal documents) go in a local
 config file that is never committed.
+
+## Third-party code
+
+- [three.js](https://threejs.org) r170, MIT License, vendored in `vendor/three/`
+  (identical to `build/three.module.min.js` from the npm package `three@0.170.0`).
+  Used only by the animated roadmap on the project page.

@@ -79,6 +79,14 @@ th { color: var(--muted); font-weight: 600; }
 .diagram figcaption { margin-top: 8px; font-size: .95rem; }
 .diagram figcaption ol { margin: 4px 0 0; padding-left: 22px; }
 
+.roadmap3d { position: relative; height: 360px; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: radial-gradient(ellipse at center, var(--panel), transparent 75%); }
+.roadmap3d[hidden] { display: none; }
+.roadmap3d canvas { display: block; touch-action: pan-y; }
+.rm-label { position: absolute; transform: translate(-50%, -170%); padding: 1px 8px; font: 600 .8rem var(--font);
+  color: var(--text); background: var(--panel); border: 1px solid var(--accent); border-radius: 999px; cursor: pointer; box-shadow: var(--glow); }
+.rm-tip { position: absolute; max-width: 250px; padding: 8px 10px; font-size: .85rem; background: var(--panel);
+  border: 1px solid var(--accent); border-radius: 8px; pointer-events: none; box-shadow: var(--glow); }
 ol.roadmap { padding-left: 20px; }
 ol.roadmap li { margin-bottom: 10px; }
 .status { font-size: .8rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
