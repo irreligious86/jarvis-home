@@ -62,8 +62,6 @@
 <h2 data-i18n="rm.h">Roadmap</h2>
 <div id="rm-bar" class="rm-bar"><button id="rm-toggle" type="button" aria-pressed="false">3D</button> <span id="rm-status" class="muted" role="status">3D: the script did not load</span></div>
 <div id="roadmap3d" class="roadmap3d" hidden><div class="rm-tip" hidden></div></div>
-<div id="rm-bar" class="rm-bar"><button id="rm-toggle" type="button" aria-pressed="false">3D</button> <span id="rm-status" class="muted" role="status">3D: the script did not load</span></div>
-<div id="roadmap3d" class="roadmap3d" hidden><div class="rm-tip" hidden></div></div>
 <ol class="roadmap" start="0">
   <li id="ms-0"><div class="rm-head"><strong class="rm-title" data-i18n="m0.t">Voice loop on the PC</strong> <span class="status next" data-i18n="st.next">next</span><br><span data-i18n="m0.d">Push-to-talk → speech to text → LLM → speech. Measure VRAM and latency.</span></div>
     <details><summary data-i18n="rm.more">Checklist and done-when</summary><ul class="check"><li data-i18n="m0.c1">Ollama with one 7–8B model answers in the chosen language</li><li data-i18n="m0.c2">faster-whisper transcribes a phrase from the headset mic on the GPU</li><li data-i18n="m0.c3">Piper speaks a sentence through the headset</li><li data-i18n="m0.c4">One script: push-to-talk → STT → LLM (streaming) → TTS</li><li data-i18n="m0.c5">Measure VRAM per model and speech-end → first-audio latency</li></ul><p><strong data-i18n="rm.done">Done when:</strong> <span data-i18n="m0.done">5 questions in a row get spoken answers, each starting within ~2 s.</span></p><p class="touch-row"><span data-i18n="rm.touch">Touches:</span> <span class="touch" data-nodes="headset,wake,stt,llm,tts,gpu"></span></p></details></li>
