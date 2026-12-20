@@ -91,7 +91,10 @@ th { color: var(--muted); font-weight: 600; }
 
 .roadmap3d { position: relative; height: 360px; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
   background: radial-gradient(ellipse at center, var(--panel), transparent 75%); }
-.roadmap3d[hidden] { display: none; }
+.roadmap3d[hidden], .rm-bar[hidden] { display: none; }
+.rm-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: .9rem; }
+.rm-bar button { font: inherit; color: var(--text); background: var(--box); border: 1px solid var(--accent);
+  border-radius: 999px; padding: 3px 12px; cursor: pointer; box-shadow: var(--glow); }
 .roadmap3d canvas { display: block; touch-action: pan-y; }
 .rm-label { position: absolute; transform: translate(-50%, -170%); padding: 1px 8px; font: 600 .8rem var(--font);
   color: var(--text); background: var(--panel); border: 1px solid var(--accent); border-radius: 999px; cursor: pointer; box-shadow: var(--glow); }
