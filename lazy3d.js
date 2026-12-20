@@ -40,7 +40,9 @@ export function setup3d({ box, btn, note, key, start }) {
       if (!e.isIntersecting) return;
       io.disconnect();
       try {
-        start(await import("./vendor/three/three.module.min.js?v=8"));
+        const THREE = await import("three"); // mapped by the importmap in the page
+        const { OrbitControls } = await import("./vendor/three/OrbitControls.js?v=9");
+        start(THREE, OrbitControls);
         started = true;
         if (state === "load") show("on");
       } catch (err) {
@@ -64,4 +66,25 @@ export function setup3d({ box, btn, note, key, start }) {
 export function themeColors(THREE) {
   const cs = getComputedStyle(document.documentElement);
   return k => new THREE.Color(cs.getPropertyValue(k).trim() || "#ffffff");
+}
+
+// Orbit/pinch/pan controls that only take over touch gestures in "explore" mode,
+// so a normal vertical swipe still scrolls the page.
+const EXP = { en: ["Explore", "Done"], uk: ["Дослідити", "Готово"], ru: ["Исследовать", "Готово"] };
+export function makeControls(OrbitControls, camera, renderer, box) {
+  const el = renderer.domElement;
+  const c = new OrbitControls(camera, el);
+  c.enableDamping = true; c.dampingFactor = 0.08;
+  c.minDistance = 1.5; c.maxDistance = 30; c.autoRotateSpeed = 0.5;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "explore";
+  const label = () => { b.textContent = (EXP[document.documentElement.lang] || EXP.en)[c.enabled ? 1 : 0]; };
+  function setMode(on) {
+    c.enabled = on; el.style.touchAction = on ? "none" : "pan-y";
+    box.classList.toggle("exploring", on); label();
+  }
+  b.addEventListener("click", () => setMode(!c.enabled));
+  new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  box.append(b); setMode(false);
+  return c;
 }

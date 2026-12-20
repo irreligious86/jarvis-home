@@ -1,6 +1,6 @@
 // Animated 3D roadmap. The text list (ol.roadmap) always stays on the page;
 // lazy3d.js handles the on/off button, the status line and loading three.js.
-import { setup3d, themeColors } from "./lazy3d.js?v=8";
+import { setup3d, themeColors, makeControls } from "./lazy3d.js?v=9";
 
 const box = document.getElementById("roadmap3d");
 const items = [...document.querySelectorAll("ol.roadmap > li")];
@@ -8,18 +8,24 @@ if (box && items.length) {
   setup3d({ box, btn: document.getElementById("rm-toggle"), note: document.getElementById("rm-status"), key: "rm3d", start });
 }
 
-function start(THREE) {
+function start(THREE, OrbitControls) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   box.prepend(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
   const tip = box.querySelector(".rm-tip");
+  camera.position.set(0, 1.2, 9.5);
+  const controls = makeControls(OrbitControls, camera, renderer, box);
+  let busyUntil = 0;
+  controls.addEventListener("start", () => { busyUntil = Infinity; });
+  controls.addEventListener("end", () => { busyUntil = performance.now() + 4000; });
+  renderer.domElement.addEventListener("dblclick", () => { camera.position.set(0, 1.2, 9.5); controls.target.set(0, 0, 0); });
 
   // Milestones on a rising spiral.
   const pts = items.map((_, i) => {
-    const a = i * 1.1;
-    return new THREE.Vector3(Math.cos(a) * 3, i * 0.9 - 2.2, Math.sin(a) * 3);
+    const a = i * 1.25;
+    return new THREE.Vector3(Math.cos(a) * 2.6, i * 1.15 - 2.9, Math.sin(a) * 2.6); // 1.15 apart in height: no overlaps from any side
   });
   const curve = new THREE.CatmullRomCurve3(pts);
   const isNext = items.map(li => !!li.querySelector(".status.next"));
@@ -112,9 +118,8 @@ function start(THREE) {
 
   const v = new THREE.Vector3(), p = new THREE.Vector3(), tmp = new THREE.Color();
   function tick(time) {
-    const a = time * 0.00012;
-    camera.position.set(Math.sin(a) * 9, 1.2 + Math.sin(time * 0.0003) * 0.8, Math.cos(a) * 9);
-    camera.lookAt(0, 0, 0);
+    controls.autoRotate = performance.now() > busyUntil;
+    controls.update();
     halos.forEach((h, i) => h.scale.setScalar(1 + (isNext[i] ? 0.45 : 0.2) * Math.sin(time * 0.004 + i)));
     ring.rotation.x = time * 0.001; ring.rotation.y = time * 0.0007;
     for (let i = 0; i < N; i++) {

@@ -2,9 +2,9 @@
 // kind: "core" = the PC, "svc" = inside the PC (shown when the PC is opened), "sat" = devices around it.
 // ms = roadmap milestone that brings this part to life.
 export const ROWS = {
-  en: { hw: "Runs on / model", vram: "VRAM", lat: "Latency", ms: "Milestone", back: "Back", open: "Tap the PC to open it", est: "estimates" },
-  uk: { hw: "Де працює / модель", vram: "VRAM", lat: "Затримка", ms: "Етап", back: "Назад", open: "Торкнись ПК, щоб відкрити", est: "оцінки" },
-  ru: { hw: "Где работает / модель", vram: "VRAM", lat: "Задержка", ms: "Этап", back: "Назад", open: "Тапни по ПК, чтобы открыть", est: "оценки" }
+  en: { hw: "Runs on / model", vram: "VRAM", lat: "Latency", ms: "Milestone", back: "Back", open: "Tap the PC to open it", est: "estimates", flow: "Flow", proto: "Protocol", rate: "Rate / latency", from: "From → to" },
+  uk: { hw: "Де працює / модель", vram: "VRAM", lat: "Затримка", ms: "Етап", back: "Назад", open: "Торкнись ПК, щоб відкрити", est: "оцінки", flow: "Потік", proto: "Протокол", rate: "Швидкість / затримка", from: "Звідки → куди" },
+  ru: { hw: "Где работает / модель", vram: "VRAM", lat: "Задержка", ms: "Этап", back: "Назад", open: "Тапни по ПК, чтобы открыть", est: "оценки", flow: "Поток", proto: "Протокол", rate: "Скорость / задержка", from: "Откуда → куда" }
 };
 
 export const NODES = [
@@ -132,18 +132,70 @@ export const NODES = [
             ru: "Клиент интерфейса и инструментов только под Windows." } }
 ];
 
-// Data flows. type: audio | text | tokens | video | data
+// Data flows: [from, to, type, protocol, rate/latency]. Rates are estimates.
 export const LINKS = [
-  ["headset", "wake", "audio"], ["wake", "stt", "audio"], ["stt", "orch", "text"],
-  ["orch", "llm", "text"], ["llm", "orch", "tokens"], ["orch", "tts", "text"], ["tts", "headset", "audio"],
-  ["camera", "vision", "video"], ["vision", "orch", "text"], ["orch", "rag", "text"], ["rag", "orch", "text"],
-  ["orch", "heavy", "text"], ["orch", "img", "data"], ["orch", "ui", "tokens"],
-  ["ui", "glasses", "video"], ["ui", "neckband", "data"], ["neckband", "glasses", "video"],
-  ["ui", "phone", "data"], ["ui", "lt1", "data"], ["ui", "lt2", "data"]
+  ["headset", "wake", "audio", "Bluetooth HFP (mSBC), 16 kHz mono", "~64 kbit/s · 100–200 ms"],
+  ["wake", "stt", "audio", "In-process PCM frames, 16 kHz", "~256 kbit/s · < 10 ms"],
+  ["stt", "orch", "text", "In-process call", "a phrase · 0.2–0.5 s"],
+  ["orch", "llm", "text", "Ollama HTTP API on localhost", "prompt + context · < 5 ms"],
+  ["llm", "orch", "tokens", "Streaming HTTP on localhost", "~30–60 tokens/s (8B Q4)"],
+  ["orch", "tts", "text", "In-process, sentence by sentence", "first sentence · 0.1–0.3 s"],
+  ["tts", "headset", "audio", "Bluetooth (HFP while the mic is on, A2DP otherwise)", "~64–330 kbit/s · 100–200 ms"],
+  ["camera", "vision", "video", "USB UVC, one JPEG frame on request", "~0.2–0.5 MB per frame"],
+  ["vision", "orch", "text", "Ollama HTTP API on localhost", "a description · 1–3 s"],
+  ["orch", "rag", "text", "Library call (embeddings + vector search)", "query · 50–200 ms"],
+  ["rag", "orch", "text", "Library call", "top passages with citations"],
+  ["orch", "heavy", "text", "Job queue → Ollama on localhost", "minutes to hours, in the background"],
+  ["orch", "img", "data", "ComfyUI HTTP API, job queue", "seconds per image (FLUX schnell, 4 steps)"],
+  ["orch", "ui", "tokens", "WebSocket events", "every step live · < 50 ms"],
+  ["ui", "glasses", "video", "USB-C DisplayPort Alt Mode", "1920×1080 @ 120 Hz or 3840×1080 SBS"],
+  ["ui", "neckband", "data", "Home Wi-Fi: HTTP + WebSocket", "~1–10 Mbit/s · 10–50 ms"],
+  ["neckband", "glasses", "video", "USB-C video from the neckband", "1080p per eye"],
+  ["ui", "phone", "data", "Home Wi-Fi: HTTP + WebSocket", "~1–10 Mbit/s · 10–50 ms"],
+  ["ui", "lt1", "data", "Home LAN: HTTP + WebSocket, SSH", "~1–10 Mbit/s · 10–50 ms"],
+  ["ui", "lt2", "data", "Home LAN: HTTP + WebSocket", "~1–10 Mbit/s · 10–50 ms"]
 ];
 
 export const FLOW_NAMES = {
   en: { audio: "audio", text: "text", tokens: "tokens", video: "video", data: "UI / jobs" },
   uk: { audio: "звук", text: "текст", tokens: "токени", video: "відео", data: "інтерфейс / задачі" },
   ru: { audio: "звук", text: "текст", tokens: "токены", video: "видео", data: "интерфейс / задачи" }
+};
+
+// Configurator. The Linux PC is the fixed core of every setup.
+// CONNECT: which device can connect to which, and how. REQUIRES: a device that is useless without another.
+export const CONNECT = [
+  ["pc", "headset", "Bluetooth"], ["pc", "camera", "USB"], ["pc", "glasses", "USB-C (DisplayPort Alt Mode)"],
+  ["pc", "neckband", "Wi-Fi / LAN"], ["pc", "phone", "Wi-Fi / LAN"], ["pc", "lt1", "Wi-Fi / LAN"], ["pc", "lt2", "Wi-Fi / LAN"],
+  ["neckband", "glasses", "USB-C"]
+];
+export const REQUIRES = { neckband: ["glasses"] };
+
+export const PRESETS = [
+  { id: "voice", set: ["headset"], name: { en: "Voice at the desk", uk: "Голос за столом", ru: "Голос за столом" } },
+  { id: "desk", set: ["headset", "glasses", "camera"], name: { en: "Desk + glasses + eyes", uk: "Стіл + окуляри + очі", ru: "Стол + очки + глаза" } },
+  { id: "walk", set: ["headset", "glasses", "neckband"], name: { en: "Walk-around", uk: "На ходу", ru: "На ходу" } },
+  { id: "remote", set: ["phone"], name: { en: "Remote from the phone", uk: "З телефона", ru: "С телефона" } },
+  { id: "all", set: ["headset", "camera", "glasses", "neckband", "phone", "lt1", "lt2"], name: { en: "Everything", uk: "Усе разом", ru: "Всё сразу" } }
+];
+
+export const CONF = {
+  en: { title: "Your setup", hint: "Hold a device (or use the buttons) to add it to a setup. Green: in the setup, yellow: can join, grey: can't take part now.",
+        reset: "Reset", add: "Add to setup", remove: "Remove from setup", core: "Always in every setup: Jarvis lives on this Linux PC.",
+        needs: "Needs first: ", via: "Connects via", presets: "Presets:", empty: "Only the PC: models, documents and background jobs, UI on the monitor.",
+        voiceOn: "Voice: headset ↔ PC", voiceOff: "Voice: off (add the headset)",
+        dispDesk: "Display: glasses on the PC (desk)", dispWalk: "Display: glasses on the neckband (walk-around)", dispMon: "Display: the PC monitor",
+        visOn: "Vision: camera on", visOff: "Vision: off (add the camera)", clients: "UI also on: ", always: "Always on the PC: LLM, documents (RAG), background jobs." },
+  uk: { title: "Твій сетап", hint: "Затисни пристрій (або тисни кнопки), щоб додати його в сетап. Зелений: у сетапі, жовтий: може приєднатися, сірий: зараз не може брати участь.",
+        reset: "Скинути", add: "Додати в сетап", remove: "Прибрати із сетапу", core: "Завжди в будь-якому сетапі: Jarvis живе на цьому Linux-ПК.",
+        needs: "Спершу потрібно: ", via: "Підключення", presets: "Готові варіанти:", empty: "Лише ПК: моделі, документи й фонові задачі, інтерфейс на моніторі.",
+        voiceOn: "Голос: гарнітура ↔ ПК", voiceOff: "Голос: вимкнено (додай гарнітуру)",
+        dispDesk: "Дисплей: окуляри на ПК (за столом)", dispWalk: "Дисплей: окуляри на нашийнику (на ходу)", dispMon: "Дисплей: монітор ПК",
+        visOn: "Зір: камера ввімкнена", visOff: "Зір: вимкнено (додай камеру)", clients: "Інтерфейс також на: ", always: "Завжди на ПК: LLM, документи (RAG), фонові задачі." },
+  ru: { title: "Твой сетап", hint: "Зажми устройство (или жми кнопки), чтобы добавить его в сетап. Зелёный: в сетапе, жёлтый: может подключиться, серый: сейчас не может участвовать.",
+        reset: "Сбросить", add: "Добавить в сетап", remove: "Убрать из сетапа", core: "Всегда в любом сетапе: Jarvis живёт на этом Linux-ПК.",
+        needs: "Сначала нужно: ", via: "Подключение", presets: "Готовые варианты:", empty: "Только ПК: модели, документы и фоновые задачи, интерфейс на мониторе.",
+        voiceOn: "Голос: гарнитура ↔ ПК", voiceOff: "Голос: выключен (добавь гарнитуру)",
+        dispDesk: "Дисплей: очки на ПК (за столом)", dispWalk: "Дисплей: очки на ошейнике (на ходу)", dispMon: "Дисплей: монитор ПК",
+        visOn: "Зрение: камера включена", visOff: "Зрение: выключено (добавь камеру)", clients: "Интерфейс также на: ", always: "Всегда на ПК: LLM, документы (RAG), фоновые задачи." }
 };
