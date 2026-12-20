@@ -4,6 +4,8 @@ A local home AI ecosystem: a Jarvis-style voice assistant that runs on one Linux
 talks through a Bluetooth headset, sees through a camera and shows itself on
 VITURE Pro XR glasses (directly or through the VITURE Android neckband).
 
+Project page: https://irreligious86.github.io/jarvis-home/
+
 **Status: planning.** No code yet. This repo holds the plan; code lands milestone by
 milestone (see [ROADMAP.md](ROADMAP.md)).
 
