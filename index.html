@@ -1,105 +1,187 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>jarvis-home — a local home AI ecosystem</title>
+<title data-i18n="meta.title">jarvis-home — a local home AI ecosystem</title>
 <meta name="description" content="A Jarvis-style voice assistant on a Linux PC with VITURE Pro glasses, an Android neckband, a camera and a headset. Runs on local models.">
+<script>
+  // Apply the saved or system theme before first paint to avoid a flash.
+  (function () {
+    var t = localStorage.getItem("theme");
+    if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
 <main>
+<div class="controls">
+  <label><span data-i18n="ui.lang">Language</span>
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="uk">Українська</option>
+      <option value="ru">Русский</option>
+    </select>
+  </label>
+  <label><span data-i18n="ui.theme">Theme</span>
+    <select id="theme">
+      <option value="dark" data-i18n="theme.dark">Dark</option>
+      <option value="light" data-i18n="theme.light">Light</option>
+      <option value="neutral" data-i18n="theme.neutral">Neutral</option>
+      <option value="contrast" data-i18n="theme.contrast">High contrast</option>
+      <option value="rain" data-i18n="theme.rain">Code rain</option>
+      <option value="hud" data-i18n="theme.hud">HUD</option>
+      <option value="space" data-i18n="theme.space">Deep space</option>
+    </select>
+  </label>
+</div>
+
 <header>
   <h1><span>jarvis</span>-home</h1>
-  <p class="lead">A Jarvis-style voice assistant that runs on one Linux PC, listens through a Bluetooth headset,
+  <p class="lead" data-i18n="hdr.lead">A Jarvis-style voice assistant that runs on one Linux PC, listens through a Bluetooth headset,
     sees through a camera and shows itself on VITURE Pro XR glasses. Local models only.</p>
-  <span class="badge">Status: planning — no code yet</span>
+  <span class="badge" data-i18n="hdr.badge">Status: planning — no code yet</span>
 </header>
 
-<h2>Principles</h2>
+<h2 data-i18n="p.h">Principles</h2>
 <div class="grid">
-  <div class="card"><h3>Local first</h3><p>Speech, language, vision and document search run on the home PC. No cloud API unless explicitly switched on.</p></div>
-  <div class="card"><h3>Visible</h3><p>Live transcript, streaming answers, loaded models and GPU memory on the monitor and in the glasses.</p></div>
-  <div class="card"><h3>Two speeds</h3><p>A fast mode for conversation and a heavy background mode for long jobs while nobody waits.</p></div>
-  <div class="card"><h3>One GPU owner</h3><p>16 GB of VRAM is the budget. A scheduler decides which models stay loaded.</p></div>
+  <div class="card"><h3 data-i18n="p1.t">Local first</h3><p data-i18n="p1.d">Speech, language, vision and document search run on the home PC. No cloud API unless explicitly switched on.</p></div>
+  <div class="card"><h3 data-i18n="p2.t">Visible</h3><p data-i18n="p2.d">Live transcript, streaming answers, loaded models and GPU memory on the monitor and in the glasses.</p></div>
+  <div class="card"><h3 data-i18n="p3.t">Two speeds</h3><p data-i18n="p3.d">A fast mode for conversation and a heavy background mode for long jobs while nobody waits.</p></div>
+  <div class="card"><h3 data-i18n="p4.t">One GPU owner</h3><p data-i18n="p4.d">16 GB of VRAM is the budget. A scheduler decides which models stay loaded.</p></div>
 </div>
 
-<h2>How it works</h2>
-<div class="diagram">
-<svg viewBox="0 0 860 300" role="img" aria-label="Voice loop: headset mic, wake word, speech to text, language model with tools, text to speech, headset speaker; tools use camera vision, document search and actions; a live UI shows on the monitor, glasses and neckband.">
-  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
-  <rect class="box" x="10" y="30" width="110" height="50" rx="6"/><text x="65" y="52" text-anchor="middle">Headset mic</text><text x="65" y="70" text-anchor="middle">Bluetooth</text>
-  <rect class="box" x="150" y="30" width="120" height="50" rx="6"/><text x="210" y="52" text-anchor="middle">Wake word + VAD</text><text x="210" y="70" text-anchor="middle">CPU</text>
-  <rect class="box gpu" x="300" y="30" width="110" height="50" rx="6"/><text x="355" y="52" text-anchor="middle">Speech to text</text><text x="355" y="70" text-anchor="middle">faster-whisper · GPU</text>
-  <rect class="box gpu" x="440" y="30" width="130" height="50" rx="6"/><text x="505" y="52" text-anchor="middle">LLM + tools</text><text x="505" y="70" text-anchor="middle">Ollama · GPU</text>
-  <rect class="box" x="600" y="30" width="110" height="50" rx="6"/><text x="655" y="52" text-anchor="middle">Text to speech</text><text x="655" y="70" text-anchor="middle">Piper · CPU</text>
-  <rect class="box" x="740" y="30" width="110" height="50" rx="6"/><text x="795" y="52" text-anchor="middle">Speaker</text><text x="795" y="70" text-anchor="middle">headset / glasses</text>
-  <path class="arrow" d="M120,55 H148"/><path class="arrow" d="M270,55 H298"/><path class="arrow" d="M410,55 H438"/><path class="arrow" d="M570,55 H598"/><path class="arrow" d="M710,55 H738"/>
-  <rect class="box gpu" x="300" y="140" width="130" height="50" rx="6"/><text x="365" y="162" text-anchor="middle">Camera → vision</text><text x="365" y="180" text-anchor="middle">VLM on demand</text>
-  <rect class="box" x="450" y="140" width="130" height="50" rx="6"/><text x="515" y="162" text-anchor="middle">Own documents</text><text x="515" y="180" text-anchor="middle">RAG search</text>
-  <rect class="box" x="600" y="140" width="130" height="50" rx="6"/><text x="665" y="162" text-anchor="middle">Actions</text><text x="665" y="180" text-anchor="middle">timers, notes, PC</text>
-  <path class="arrow" d="M480,80 L380,138"/><path class="arrow" d="M505,80 V138"/><path class="arrow" d="M530,80 L650,138"/>
-  <rect class="box" x="150" y="240" width="560" height="44" rx="6"/><text x="430" y="267" text-anchor="middle">Live UI (web page): monitor · glasses on the PC · neckband browser over the home LAN</text>
-  <path class="arrow" d="M505,190 V238"/>
+<h2 data-i18n="how.h">How it works</h2>
+<figure class="diagram">
+<svg viewBox="0 0 900 290" role="img" aria-describedby="how-steps">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+  <g>
+    <rect class="box" x="10" y="30" width="130" height="54" rx="6"/>
+    <text x="75" y="53" text-anchor="middle" data-i18n="d.mic">Headset mic</text>
+    <text class="sub" x="75" y="72" text-anchor="middle">Bluetooth</text>
+  </g>
+  <g>
+    <rect class="box" x="160" y="30" width="130" height="54" rx="6"/>
+    <text x="225" y="53" text-anchor="middle">Wake word + VAD</text>
+    <text class="sub" x="225" y="72" text-anchor="middle">CPU</text>
+  </g>
+  <g>
+    <rect class="box gpu" x="310" y="30" width="130" height="54" rx="6"/>
+    <text x="375" y="53" text-anchor="middle" data-i18n="d.stt">Speech to text</text>
+    <text class="sub" x="375" y="72" text-anchor="middle">faster-whisper · GPU</text>
+  </g>
+  <g>
+    <rect class="box gpu" x="460" y="30" width="130" height="54" rx="6"/>
+    <text x="525" y="53" text-anchor="middle" data-i18n="d.llm">LLM + tools</text>
+    <text class="sub" x="525" y="72" text-anchor="middle">Ollama · GPU</text>
+  </g>
+  <g>
+    <rect class="box" x="610" y="30" width="130" height="54" rx="6"/>
+    <text x="675" y="53" text-anchor="middle" data-i18n="d.tts">Text to speech</text>
+    <text class="sub" x="675" y="72" text-anchor="middle">Piper · CPU</text>
+  </g>
+  <g>
+    <rect class="box" x="760" y="30" width="130" height="54" rx="6"/>
+    <text x="825" y="53" text-anchor="middle" data-i18n="d.spk">Speaker</text>
+    <text class="sub" x="825" y="72" text-anchor="middle" data-i18n="d.spk2">headset / glasses</text>
+  </g>
+  <path class="arrow" d="M140,57 H158"/><path class="arrow" d="M290,57 H308"/><path class="arrow" d="M440,57 H458"/>
+  <path class="arrow" d="M590,57 H608"/><path class="arrow" d="M740,57 H758"/>
+  <g>
+    <rect class="box gpu" x="310" y="140" width="130" height="54" rx="6"/>
+    <text x="375" y="163" text-anchor="middle" data-i18n="d.cam">Camera → vision</text>
+    <text class="sub" x="375" y="182" text-anchor="middle" data-i18n="d.cam2">VLM on demand</text>
+  </g>
+  <g>
+    <rect class="box" x="460" y="140" width="130" height="54" rx="6"/>
+    <text x="525" y="163" text-anchor="middle" data-i18n="d.docs">Own documents</text>
+    <text class="sub" x="525" y="182" text-anchor="middle" data-i18n="d.docs2">RAG search</text>
+  </g>
+  <g>
+    <rect class="box" x="610" y="140" width="130" height="54" rx="6"/>
+    <text x="675" y="163" text-anchor="middle" data-i18n="d.act">Actions</text>
+    <text class="sub" x="675" y="182" text-anchor="middle" data-i18n="d.act2">timers, notes, PC</text>
+  </g>
+  <path class="arrow" d="M500,84 L400,138"/><path class="arrow" d="M525,84 V138"/><path class="arrow" d="M550,84 L650,138"/>
+  <g>
+    <rect class="box" x="10" y="236" width="880" height="44" rx="6"/>
+    <text x="450" y="263" text-anchor="middle" data-i18n="d.ui">Live UI (web page): monitor · glasses on the PC · neckband browser over the home LAN</text>
+  </g>
+  <path class="arrow" d="M525,194 V234"/>
 </svg>
-</div>
+<figcaption>
+  <p class="muted" data-i18n="how.alt">The same in words:</p>
+  <ol id="how-steps">
+    <li data-i18n="how.s1">The headset mic hears you; a wake word or push-to-talk starts listening (CPU).</li>
+    <li data-i18n="how.s2">faster-whisper turns speech into text (GPU).</li>
+    <li data-i18n="how.s3">A local LLM in Ollama answers and can call tools: camera vision, search in own documents, actions.</li>
+    <li data-i18n="how.s4">Piper speaks the answer through the headset or the glasses (CPU).</li>
+    <li data-i18n="how.s5">Every step shows live on a web page: on the monitor, on the glasses, or in the neckband browser.</li>
+  </ol>
+</figcaption>
+</figure>
 
-<h2>Hardware</h2>
+<h2 data-i18n="hw.h">Hardware</h2>
 <div class="table-wrap"><table>
-  <tr><th>Device</th><th>Role</th><th>Notes</th></tr>
-  <tr><td>Home PC: RTX 5060 Ti 16 GB, Ryzen 9 9900X, 32 GB DDR5, NVMe</td><td>The brain</td><td>Ubuntu-based Linux. All models run here.</td></tr>
-  <tr><td>VITURE Pro XR glasses</td><td>Display</td><td>No compute of their own. Plug into the PC (USB-C DisplayPort) or the neckband.</td></tr>
-  <tr><td>VITURE Android neckband</td><td>Mobile client</td><td>Opens the PC's UI over the home LAN; models stay on the PC.</td></tr>
-  <tr><td>Bluetooth headset with mic</td><td>Ears and mouth</td><td>On Linux the mic switches Bluetooth to mono 16 kHz (HFP). A USB mic is the fallback.</td></tr>
-  <tr><td>Camera (to choose)</td><td>Eyes</td><td>A USB webcam on the PC first; a first-person camera later.</td></tr>
+  <tr><th data-i18n="th.dev">Device</th><th data-i18n="th.role">Role</th><th data-i18n="th.notes">Notes</th></tr>
+  <tr><td data-i18n="hw1.d">Home PC: RTX 5060 Ti 16 GB, Ryzen 9 9900X, 32 GB DDR5, NVMe</td><td data-i18n="hw1.r">The brain</td><td data-i18n="hw1.n">Ubuntu-based Linux. All models run here.</td></tr>
+  <tr><td data-i18n="hw2.d">VITURE Pro XR glasses</td><td data-i18n="hw2.r">Display</td><td data-i18n="hw2.n">No compute of their own. Plug into the PC (USB-C DisplayPort) or the neckband.</td></tr>
+  <tr><td data-i18n="hw3.d">VITURE Android neckband</td><td data-i18n="hw3.r">Mobile client</td><td data-i18n="hw3.n">Opens the PC's UI over the home LAN; models stay on the PC.</td></tr>
+  <tr><td data-i18n="hw4.d">Bluetooth headset with mic</td><td data-i18n="hw4.r">Ears and mouth</td><td data-i18n="hw4.n">On Linux the mic switches Bluetooth to mono 16 kHz (HFP). A USB mic is the fallback.</td></tr>
+  <tr><td data-i18n="hw5.d">Camera (to choose)</td><td data-i18n="hw5.r">Eyes</td><td data-i18n="hw5.n">A USB webcam on the PC first; a first-person camera later.</td></tr>
 </table></div>
 
-<h2>GPU budget</h2>
-<p class="note">Estimates from typical published figures, not measured on this PC yet. Milestone M0 measures them.</p>
+<h2 data-i18n="gpu.h">GPU budget</h2>
+<p class="note" data-i18n="gpu.note">Estimates from typical published figures, not measured on this PC yet. Milestone M0 measures them.</p>
 <div class="table-wrap"><table>
-  <tr><th>Fast profile (conversation)</th><th>VRAM</th></tr>
-  <tr><td>faster-whisper large-v3-turbo, int8</td><td>~1.5–2.5 GB</td></tr>
-  <tr><td>LLM 7–8B, Q4_K_M, 8k context</td><td>~5.5–6.5 GB</td></tr>
-  <tr><td>Embeddings (bge-m3)</td><td>~1–1.5 GB</td></tr>
-  <tr><td>Desktop / display</td><td>~0.5–1 GB</td></tr>
-  <tr><th>Total</th><th>~9–11.5 GB of 16</th></tr>
+  <tr><th data-i18n="gpu.fast">Fast profile (conversation)</th><th>VRAM</th></tr>
+  <tr><td>faster-whisper large-v3-turbo, int8</td><td data-i18n="v.f1">~1.5–2.5 GB</td></tr>
+  <tr><td data-i18n="gpu.f2">LLM 7–8B, Q4_K_M, 8k context</td><td data-i18n="v.f2">~5.5–6.5 GB</td></tr>
+  <tr><td data-i18n="gpu.f3">Embeddings (bge-m3)</td><td data-i18n="v.f3">~1–1.5 GB</td></tr>
+  <tr><td data-i18n="gpu.f4">Desktop / display</td><td data-i18n="v.f4">~0.5–1 GB</td></tr>
+  <tr><th data-i18n="gpu.total">Total</th><th data-i18n="v.total">~9–11.5 GB of 16</th></tr>
 </table></div>
 <div class="table-wrap"><table>
-  <tr><th>Heavy profile (background, exclusive)</th><th>VRAM</th></tr>
-  <tr><td>LLM 14B, Q4_K_M</td><td>~10–11 GB</td></tr>
-  <tr><td>LLM 24–32B, Q4 (CPU offload, slow)</td><td>&gt; 16 GB</td></tr>
-  <tr><td>FLUX.1-schnell fp8 (images)</td><td>~12 GB</td></tr>
+  <tr><th data-i18n="gpu.heavy">Heavy profile (background, exclusive)</th><th>VRAM</th></tr>
+  <tr><td>LLM 14B, Q4_K_M</td><td data-i18n="v.h1">~10–11 GB</td></tr>
+  <tr><td data-i18n="gpu.h2">LLM 24–32B, Q4 (CPU offload, slow)</td><td data-i18n="v.h2">&gt; 16 GB</td></tr>
+  <tr><td data-i18n="gpu.h3">FLUX.1-schnell fp8 (images)</td><td data-i18n="v.h3">~12 GB</td></tr>
 </table></div>
-<p>Latency target: about <strong>1–2 s</strong> from the end of a spoken phrase to the first word of the answer.</p>
+<p data-i18n="gpu.lat">Latency target: about <strong>1–2 s</strong> from the end of a spoken phrase to the first word of the answer.</p>
 
-<h2>Roadmap</h2>
+<h2 data-i18n="rm.h">Roadmap</h2>
 <ol class="roadmap" start="0">
-  <li><strong>Voice loop on the PC</strong> <span class="status next">next</span><br>Push-to-talk → speech to text → LLM → speech. Measure VRAM and latency.</li>
-  <li><strong>Live UI and tools</strong> <span class="status">planned</span><br>Web page with every step live; timers, PC status, confirmation for changing actions.</li>
-  <li><strong>Camera</strong> <span class="status">planned</span><br>"What do you see?" answered from one camera frame.</li>
-  <li><strong>Glasses and neckband</strong> <span class="status">planned</span><br>Desk mode on the PC, walk-around mode through the neckband.</li>
-  <li><strong>Own documents (RAG)</strong> <span class="status">planned</span><br>Answers from own books and notes, with file and page citations.</li>
-  <li><strong>Gallery and background jobs</strong> <span class="status">planned</span><br>Heavy jobs queued by voice; results in a 3D gallery in the glasses.</li>
+  <li><strong data-i18n="m0.t">Voice loop on the PC</strong> <span class="status next" data-i18n="st.next">next</span><br><span data-i18n="m0.d">Push-to-talk → speech to text → LLM → speech. Measure VRAM and latency.</span></li>
+  <li><strong data-i18n="m1.t">Live UI and tools</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m1.d">Web page with every step live; timers, PC status, confirmation for changing actions.</span></li>
+  <li><strong data-i18n="m2.t">Camera</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m2.d">"What do you see?" answered from one camera frame.</span></li>
+  <li><strong data-i18n="m3.t">Glasses and neckband</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m3.d">Desk mode on the PC, walk-around mode through the neckband.</span></li>
+  <li><strong data-i18n="m4.t">Own documents (RAG)</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m4.d">Answers from own books and notes, with file and page citations.</span></li>
+  <li><strong data-i18n="m5.t">Gallery and background jobs</strong> <span class="status" data-i18n="st.planned">planned</span><br><span data-i18n="m5.d">Heavy jobs queued by voice; results in a 3D gallery in the glasses.</span></li>
 </ol>
 
-<h2>Open decisions</h2>
+<h2 data-i18n="od.h">Open decisions</h2>
 <ul>
-  <li>Default language: Russian, Ukrainian, English or auto-detect.</li>
-  <li>Push-to-talk or a wake word for the first version.</li>
-  <li>Audio input: headset mic over Bluetooth or a USB mic.</li>
-  <li>Camera: USB webcam on the PC or first-person.</li>
-  <li>Neckband: browser client or a native Android app.</li>
+  <li data-i18n="od1">Default language: Russian, Ukrainian, English or auto-detect.</li>
+  <li data-i18n="od2">Push-to-talk or a wake word for the first version.</li>
+  <li data-i18n="od3">Audio input: headset mic over Bluetooth or a USB mic.</li>
+  <li data-i18n="od4">Camera: USB webcam on the PC or first-person.</li>
+  <li data-i18n="od5">Neckband: browser client or a native Android app.</li>
 </ul>
 
-<h2>Privacy</h2>
-<p>Services listen on localhost by default; the LAN listener for the neckband is opt-in.
+<h2 data-i18n="pr.h">Privacy</h2>
+<p data-i18n="pr.p">Services listen on localhost by default; the LAN listener for the neckband is opt-in.
   The camera captures only on request with an on-screen indicator. Nothing personal is committed to this public repo.</p>
 
 <footer>
-  Details: <a href="https://github.com/irreligious86/jarvis-home">source repository</a> ·
-  <a href="https://github.com/irreligious86/jarvis-home/blob/main/docs/ARCHITECTURE.md">architecture</a> ·
-  <a href="https://github.com/irreligious86/jarvis-home/blob/main/ROADMAP.md">roadmap</a>
+  <span data-i18n="ft.details">Details:</span>
+  <a href="https://github.com/irreligious86/jarvis-home" data-i18n="ft.src">source repository</a> ·
+  <a href="https://github.com/irreligious86/jarvis-home/blob/main/docs/ARCHITECTURE.md" data-i18n="ft.arch">architecture</a> ·
+  <a href="https://github.com/irreligious86/jarvis-home/blob/main/ROADMAP.md" data-i18n="ft.road">roadmap</a>
 </footer>
 </main>
+<script src="i18n.js"></script>
 </body>
 </html>
