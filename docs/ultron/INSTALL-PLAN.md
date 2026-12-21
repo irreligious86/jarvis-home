@@ -156,8 +156,9 @@ already shows Superpowers, skip its install.
 Code plugin) and `senlindesign/taste-skill`. The plan uses the first one; tell me if you
 meant the other.
 
-**Remotion license.** Remotion is free for individuals; companies need a license (check
-remotion.dev/license before using it for paid work).
+**Remotion license.** Remotion has its own license, not plain open source: personal use is
+free, some companies need a paid license **(not verified here; read remotion.dev/license
+before using it for paid work)**.
 
 ### 7.4 Whisper (local speech to text)
 - Jarvis already gets faster-whisper on the GPU in [step 4](#4-jarvis-m0-the-voice-loop);
