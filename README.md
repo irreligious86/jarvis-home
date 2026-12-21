@@ -28,6 +28,7 @@ milestone (see [ROADMAP.md](ROADMAP.md)).
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, model choices, VRAM/latency budget, privacy, open decisions |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | The PC, glasses, neckband, headset, camera, and how they connect |
 | [ROADMAP.md](ROADMAP.md) | Milestones M0–M5 with success criteria |
+| [docs/ultron/](docs/ultron/README.md) | Ultron: an autonomous multi-agent layer on top of Jarvis (design, frameworks, install plan) |
 | [CLAUDE.md](CLAUDE.md) | Rules for AI coding assistants working in this repo |
 
 ## Prior work
