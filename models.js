@@ -259,6 +259,16 @@ export function makeModels(THREE, lo) {
       return k.done();
     },
 
+    // M.2 2280 drive, 80 × 22 mm, lying on the motherboard and facing +z.
+    ssd(gl) {
+      const k = kit(3 / 470, gl);
+      k.add(box(80, 22, 1), "pcb").add(box(4, 20, 1.2), "gold", [-38, 0, 0])
+        .add(slab(66, 20, 3, 1.5, 0.5), "black", [3, 0, 2])
+        .add(box(50, 2, 0.6), gl, [3, -5, 3.7]);
+      if (!lo) k.add(cyl(2.5, 1.6, 12), "steel", [39, 0, 1], X90);
+      return k.done();
+    },
+
     // Document store: three platters.
     disk(gl) {
       const k = kit(0.01, gl);

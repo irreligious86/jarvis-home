@@ -10,11 +10,28 @@ the device. Fill in the real values as each milestone touches the device.
 | GPU | NVIDIA GeForce RTX 5060 Ti, 16 GB GDDR7 | All neural models. 16 GB is the main constraint. Blackwell (sm_120): needs a recent driver and CUDA 12.8+ builds of PyTorch / CTranslate2 / llama.cpp **(verify)** |
 | CPU | AMD Ryzen 9 9900X (12 cores / 24 threads) | Wake word, VAD, TTS (Piper) and the orchestrator run here, keeping the GPU free |
 | RAM | 32 GB DDR5-6000 | Enough for partial CPU offload of a bigger LLM, but slow. 64 GB would help heavy mode |
-| Storage | 1 TB NVMe (Samsung 990 PRO); second NVMe planned for models | Models are large: plan ~200–400 GB for LLMs, Whisper, vision, FLUX, embeddings |
-| OS | Dual boot: Windows and Zorin OS 18 (Ubuntu-based) | Jarvis targets the Linux side |
+| Storage | Samsung 990 PRO 1 TB (operating systems) and Samsung 990 PRO 2 TB (models and data), see [below](#storage-layout) | Models take about 200 GB so far (Ollama 99 GB, ComfyUI 98 GB) |
+| OS | Dual boot: Windows 11 and Zorin OS 18 (Ubuntu-based); a second Linux is planned | Jarvis targets the Linux side |
 | Mic | none built in | Audio input comes from the headset (or a USB mic, see below) |
 | Network | onboard Wi-Fi + Ethernet | Neckband talks to the PC over the home LAN |
 | Power | mains, with a home battery system as backup | Long background jobs; PC must not sleep while it serves |
+
+### Storage layout
+
+As of 26 December 2026, sizes in GiB.
+
+| Disk | Part | Size | For |
+|------|------|------|-----|
+| 1 TB | Windows | 580 | Windows and programs |
+| 1 TB | free | 251 | kept for the second Linux, distribution not chosen |
+| 1 TB | Zorin OS | 91 | Linux system, without the home folder |
+| 2 TB | Windows data (NTFS) | 621 | games and files |
+| 2 TB | models (ext4), `/mnt/ai` | 621 | Ollama, ComfyUI, speech models, Jarvis |
+| 2 TB | Linux home (ext4) | 200 | `/home` |
+| 2 TB | shared (NTFS) | 300 | files that both systems read and write |
+| 2 TB | free | 121 | reserve |
+
+The small boot and swap partitions are left out.
 
 ## VITURE Pro XR glasses — the display
 

@@ -1,7 +1,8 @@
 # Architecture
 
 This is a proposal, not a decision record. Numbers marked **(est.)** are estimates from
-typical published figures, not measured on this PC; M0 measures the real ones.
+typical published figures, not measured on this PC; the first measured ones are in
+[DECISIONS.md](DECISIONS.md), M0 measures the rest.
 Open decisions are collected at the end.
 
 ## 1. The loop
@@ -118,8 +119,7 @@ stream LLM tokens and speak sentence by sentence, keep answers short by default.
 
 ## 8. Open decisions
 
-1. **Language.** Which language the assistant listens and answers in by default
-   (Russian, Ukrainian, English, or auto-detect). Drives the LLM and TTS voice choice.
+1. **Language.** Decided: Russian and Ukrainian, see [DECISIONS.md](DECISIONS.md).
 2. **Wake word or push-to-talk for M0.** Push-to-talk is simpler and has no false wakes;
    a wake word feels like Jarvis.
 3. **Audio input.** Headset mic over Bluetooth HFP (worse audio while talking) or a cheap

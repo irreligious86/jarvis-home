@@ -6,6 +6,9 @@ don't move on until it passes. Nothing here is personal: paths are examples, adj
 Assumptions: Linux (Zorin OS 18, Ubuntu-based) is installed on the 1 TB NVMe; a 2 TB NVMe
 for models and data may or may not be installed yet. The plan works both ways.
 
+Status, 26 December 2026: storage (step 2, with the 2 TB SSD) and Ollama with its models (step 3)
+are in place, with other models than the examples below; see [DECISIONS.md](../DECISIONS.md).
+
 Steps: [0 Safety net](#0-safety-net) · [1 Checks](#1-checks) · [2 Storage](#2-storage-for-models-and-data) ·
 [3 Ollama](#3-ollama-and-models) · [4 Jarvis M0](#4-jarvis-m0-the-voice-loop) · [5 Ultron U0](#5-ultron-u0-on-top) ·
 [6 OpenUltron](#6-optional-try-openultron) · [7 Claude Code skills and local tools](#7-claude-code-skills-and-local-tools) ·

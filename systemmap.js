@@ -7,7 +7,7 @@ import { makePulseMaterial } from "./pulses.js?v=13";
 // Reduced motion only stills the scene when the user hasn't switched 3D on themselves with the button:
 // the button is how 3D starts at all under "reduce", so pressing it means they want it animated.
 const still = () => reduce && localStorage.getItem("map3d") !== "on";
-import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=13";
+import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=14";
 
 const box = document.getElementById("map3d");
 const chips = document.getElementById("map-chips");
@@ -211,7 +211,7 @@ async function start(THREE, OrbitControls) {
   const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(4, 6, 8); scene.add(sun);
   const rim = new THREE.DirectionalLight(0xffffff, 1.6); rim.position.set(-5, 3, -7); scene.add(rim);
   const { RoomEnvironment } = await import("./vendor/three/RoomEnvironment.js?v=13");
-  const { makeModels } = await import("./models.js?v=13");
+  const { makeModels } = await import("./models.js?v=14");
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
