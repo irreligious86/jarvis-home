@@ -7,7 +7,7 @@ import { makePulseMaterial } from "./pulses.js?v=13";
 // Reduced motion only stills the scene when the user hasn't switched 3D on themselves with the button:
 // the button is how 3D starts at all under "reduce", so pressing it means they want it animated.
 const still = () => reduce && localStorage.getItem("map3d") !== "on";
-import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=14";
+import { NODES, LINKS, ROWS, FLOW_NAMES, CONNECT, REQUIRES, PRESETS, CONF } from "./systemmap-data.js?v=15";
 
 const box = document.getElementById("map3d");
 const chips = document.getElementById("map-chips");
