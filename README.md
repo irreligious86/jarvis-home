@@ -6,7 +6,9 @@ VITURE Pro XR glasses (directly or through the VITURE Android neckband).
 
 Project page: https://irreligious86.github.io/jarvis-home/
 
-**Status: planning.** No code yet. This repo holds the plan; code lands milestone by
+**Status: planning.** The PC, its disks and the local models are ready, and a first draft of the
+voice loop (M0) is installed there; its live microphone test is still to come. No code in this
+repo yet. It holds the plan; code lands milestone by
 milestone (see [ROADMAP.md](ROADMAP.md)).
 
 ## Principles
@@ -27,6 +29,7 @@ milestone (see [ROADMAP.md](ROADMAP.md)).
 |------|----------------|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, model choices, VRAM/latency budget, privacy, open decisions |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | The PC, glasses, neckband, headset, camera, and how they connect |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions taken and work finished, by date, with measured numbers |
 | [ROADMAP.md](ROADMAP.md) | Milestones M0–M5 with success criteria |
 | [docs/ultron/](docs/ultron/README.md) | Ultron: an autonomous multi-agent layer on top of Jarvis (design, frameworks, install plan) |
 | [CLAUDE.md](CLAUDE.md) | Rules for AI coding assistants working in this repo |
